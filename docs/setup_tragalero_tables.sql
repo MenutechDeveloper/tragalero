@@ -3,11 +3,10 @@
 -- ==========================================================
 
 /*
-INSTRUCCIONES:
-1. Ve a tu panel de Supabase -> SQL Editor.
-2. Copia y pega todo el contenido de este archivo y haz clic en 'Run'.
-3. Ve a la sección 'Database' -> 'Publications' -> 'supabase_realtime'
-   y asegúrate de habilitar las tablas 'tragalero_orders' y 'menutech_orders' para actualizaciones en tiempo real.
+El script se pega completo en Supabase -> SQL Editor y se ejecuta con 'Run'.
+Después hay que ir a 'Database' -> 'Publications' -> 'supabase_realtime' y dejar
+habilitadas las tablas 'tragalero_orders' y 'menutech_orders' para que las órdenes
+se actualicen en tiempo real.
 */
 
 -- 1. TABLA PARA PLANTILLAS WEB (adminTemplate.html)

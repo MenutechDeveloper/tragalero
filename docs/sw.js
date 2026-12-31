@@ -1,14 +1,14 @@
-// Se ejecuta al instalar el service worker (solo una vez)
+// Se ejecuta una sola vez, al instalar el service worker.
 self.addEventListener('install', (event) => {
-  self.skipWaiting(); // Activa el service worker sin esperar
+  self.skipWaiting(); // Toma el control sin esperar a que se cierren las pestañas.
 });
 
-// Se ejecuta al activar el service worker (después de instalar)
+// Se ejecuta cuando el service worker queda activo.
 self.addEventListener('activate', (event) => {
-  clients.claim(); // Toma el control de todas las pestañas
+  clients.claim(); // Pasa a controlar las pestañas que ya estaban abiertas.
 });
 
-// Se activa en cada solicitud de recursos (HTML, CSS, JS, etc.)
+// Intercepta las peticiones de la app.
 self.addEventListener('fetch', () => {
-  // No hace nada por ahora, pero puedes manejar caché aquí si lo deseas
+  // Sin caché por ahora; aquí se puede agregar la estrategia.
 });

@@ -309,13 +309,13 @@
                 document.getElementById('editBizLng').value = biz.longitude || '';
                 document.getElementById('editBizWebsite').value = biz.website || '';
 
-                // Social Media
+                // Redes sociales
                 const sm = biz.social_media || {};
                 document.getElementById('editBizFB').value = sm.facebook || '';
                 document.getElementById('editBizIG').value = sm.instagram || '';
                 document.getElementById('editBizWA').value = sm.whatsapp || '';
 
-                // Restaurant fields
+                // Campos de restaurante
                 document.getElementById('editBizCuid').value = biz.cuid || '';
                 document.getElementById('editBizRuid').value = biz.ruid || '';
                 document.getElementById('editOrderBgColor').value = biz.order_bg_color || '#f2a04a';
@@ -326,7 +326,7 @@
                 document.getElementById('editBizOrderUrl').value = biz.order_url || '';
                 document.getElementById('editBizReservationUrl').value = biz.reservation_url || '';
 
-                // Preview
+                // Vista previa
                 document.getElementById('editFilePreview').src = biz.logo_url || 'https://via.placeholder.com/150';
 
                 editRestaurantFields.style.display = biz.category === 'Restaurantes' ? 'block' : 'none';
@@ -361,7 +361,7 @@
             try {
                 let logoUrl = editFilePreview.src;
 
-                // If a new file is selected, upload it
+                // Si se elige un archivo nuevo, se sube
                 if (editFileInput.files.length) {
                     loader.classList.remove('d-none');
                     try {
@@ -427,7 +427,7 @@
             loader.style.display = 'block';
 
             try {
-                // Get businesses from Supabase
+                // Trae los negocios desde Supabase
                 const { data: businesses, error: bizError } = await supabaseClient
                     .from('businesses')
                     .select('*, usuarios(name)');
@@ -471,7 +471,7 @@
                     tbody.appendChild(row);
                 });
 
-                // Attach event listeners
+                // Conecta los eventos
                 tbody.querySelectorAll('.biz-visibility-toggle').forEach(el => {
                     el.onchange = () => updateBiz(el.dataset.id, {is_visible: el.checked});
                 });

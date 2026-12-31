@@ -1,43 +1,29 @@
+// Guarda el aviso de instalación que entrega el navegador.
 let deferredPrompt;
 
 document.addEventListener('DOMContentLoaded', () => {
   const installBtn = document.getElementById('installBtn');
 
-  // El navegador lanza este evento SOLO si la PWA es instalable
+  // El navegador avisa cuando la PWA se puede instalar.
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-
-    // Opcional: podrías agregar una clase para indicar que está activo
     installBtn.classList.add('instalable');
   });
 
-  // Al hacer clic en el botón
+  // El botón abre el diálogo de instalación.
   installBtn.addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const choiceResult = await deferredPrompt.userChoice;
-
-   if (choiceResult.outcome === 'accepted') {
-  console.log('✅ User accepted to install the app');
-} else {
-  console.log('❌ User declined the installation');
-}
-
-      deferredPrompt = null;
-    } else {
-      // Si no hay instalación disponible
+    if (!deferredPrompt) {
       alert('This app is already installed');
+      return;
     }
+
+    deferredPrompt.prompt();
+    const choiceResult = await deferredPrompt.userChoice;
+
+    // Solo se registra el resultado de la elección.
+    console.log(choiceResult.outcome === 'accepted' ? 'Instalación aceptada' : 'Instalación descartada');
+
+    deferredPrompt = null;
   });
 });
-
-
-
-
-
-
-
-
-
-

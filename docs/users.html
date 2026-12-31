@@ -194,7 +194,7 @@
             tbody.innerHTML = '';
 
             try {
-                // Fetch users and their businesses (linked by owner_id in businesses table)
+                // Trae los usuarios con sus negocios
                 const { data, error } = await supabaseClient
                     .from('usuarios')
                     .select('*, businesses(name)')
@@ -260,7 +260,7 @@
                     tbody.appendChild(tr);
                 });
 
-                // Attach event listeners
+                // Conecta los eventos
                 tbody.querySelectorAll('.status-toggle').forEach(el => {
                     el.onchange = () => toggleUserStatus(el.dataset.id, el.checked);
                 });

@@ -1,8 +1,8 @@
--- SQL Setup for Tragalero Directory (Simple Version)
--- This script creates the schema without RLS or Supabase Auth dependencies.
--- It uses a custom user management system with username and password.
+-- Directorio de Tragalero: versión simple del esquema
+-- Este script crea el esquema sin RLS y sin depender de Supabase Auth.
+-- El manejo de usuarios es propio: usuario y contraseña en la misma tabla.
 
--- 1. Create the usuarios table
+-- 1. Tabla de usuarios
 CREATE TABLE IF NOT EXISTS public.usuarios (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT UNIQUE NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 2. Create the businesses table
+-- 2. Tabla de negocios
 CREATE TABLE IF NOT EXISTS public.businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS public.businesses (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3. Create the bento_grid table
+-- 3. Tabla de la cuadrícula bento
 CREATE TABLE IF NOT EXISTS public.bento_grid (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS public.bento_grid (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Create the digital_cards table
+-- 4. Tabla de tarjetas digitales
 CREATE TABLE IF NOT EXISTS public.digital_cards (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS public.digital_cards (
     UNIQUE(user_id)
 );
 
--- 5. Create the user_websites table
+-- 5. Tabla de sitios web por usuario
 CREATE TABLE IF NOT EXISTS public.user_websites (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE,
@@ -82,13 +82,13 @@ CREATE TABLE IF NOT EXISTS public.user_websites (
     UNIQUE(user_id)
 );
 
--- 6. Seed an initial admin user
--- NOTE: In this simplified version, passwords are stored in plain text as requested.
+-- 6. Usuario admin inicial
+-- Aviso: en esta versión simple las contraseñas quedan en texto plano.
 INSERT INTO public.usuarios (name, password, role)
 VALUES ('admin', 'admin123', 'Admin')
 ON CONFLICT (name) DO NOTHING;
 
--- 7. Disable RLS on all tables (to be certain)
+-- 7. RLS desactivado en todas las tablas
 ALTER TABLE public.usuarios DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.businesses DISABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bento_grid DISABLE ROW LEVEL SECURITY;

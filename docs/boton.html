@@ -68,7 +68,7 @@
     .tragalero-color-picker::-webkit-color-swatch-wrapper { padding: 0; }
     .tragalero-color-picker::-webkit-color-swatch { border: none; border-radius: 12px; }
 
-    /* Switch Style */
+    /* Estilos del interruptor */
     .tragalero-switch-container {
         display: flex;
         align-items: center;
@@ -281,13 +281,13 @@
                     `;
 
                     // Importante: El script de GloriaFood busca botones en el DOM real.
-                    // Al usar Shadow DOM, debemos delegar el click al botón interno o usar light DOM.
+                    // Con Shadow DOM el clic se delega al botón interno o se trabaja con light DOM.
                     // Para máxima compatibilidad con GloriaFood, inyectamos un trigger si detectamos el script.
                     this.shadowRoot.querySelector('button').onclick = () => {
                         if (window.glfBindButtons) {
                             // Si GloriaFood está cargado, este botón debería disparar la acción
                             // Al estar en shadow DOM, a veces GloriaFood no lo detecta automáticamente.
-                            // Re-escaneamos si es necesario.
+                            // Si hace falta, se vuelve a revisar.
                         }
                     };
                 }
@@ -295,7 +295,7 @@
             customElements.define('tragalero-button', TragaleroButton);
         }
 
-        // Elementos UI
+        // Elementos de la interfaz
         const inputs = {
             cuid: document.getElementById('glf_cuid'),
             ruid: document.getElementById('glf_ruid'),
@@ -338,7 +338,7 @@
 
             codeOutput.textContent = code;
 
-            // Re-vincular GloriaFood
+            // Vuelve a enlazar GloriaFood
             if (window.glfBindButtons) window.glfBindButtons();
         }
 
@@ -362,7 +362,7 @@
             setTimeout(() => copyBtn.textContent = 'Copiar Código', 2000);
         };
 
-        // Auto-populate from Supabase businesses table for logged-in user
+        // Llena los campos con los negocios del usuario desde Supabase
         if (typeof supabaseClient !== 'undefined') {
             try {
                 const user = await getLoggedInUser();

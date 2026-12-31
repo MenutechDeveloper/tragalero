@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sidebarOverlay = document.getElementById('sidebarOverlay');
     const body = document.body;
 
-    // Helpers
+    // Utilidades internas: escape de HTML y slugs.
     const escapeHtml = (unsafe) => {
         if (!unsafe) return "";
         return unsafe.toString()
@@ -21,18 +21,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     const slugify = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-');
 
-    // Modal elements
+    // Elementos del modal de detalles.
     const menuModalEl = document.getElementById('menuModal');
     const menuModal = new bootstrap.Modal(menuModalEl);
     const modalContent = document.getElementById('modalContent');
 
-    let currentCity = 'tijuana'; // Default to Tijuana
+    let currentCity = 'tijuana'; // Ciudad con la que abre el directorio.
     let currentCategory = '';
     let renderTimeout;
     let allDirectoryData = [];
     let userLocation = null;
 
-    // Haversine formula to calculate distance in km
+    // Distancia en kilómetros entre dos coordenadas.
     function calculateDistance(lat1, lon1, lat2, lon2) {
         if (!lat1 || !lon1 || !lat2 || !lon2) return null;
         const R = 6371; // Radius of the earth in km
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Fetch data from Supabase + Local
+    // Carga los negocios y arma ciudades, categorías y tarjetas.
     async function loadAllData() {
         allDirectoryData = await getBusinesses();
         initLocations();
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderDirectory('', currentCity);
     }
 
-    // Sidebar Toggle Logic
+    // Abre y cierra la barra lateral.
     function toggleSidebar() {
         body.classList.toggle('sidebar-open');
         body.classList.toggle('sidebar-closed');
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sidebarToggle) sidebarToggle.addEventListener('click', toggleSidebar);
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', toggleSidebar);
 
-    // Initialize Locations in Sidebar
+    // Llena la barra lateral con las ciudades disponibles.
     function initLocations() {
         if (!sidebarLocations) return;
 
@@ -114,11 +114,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Initialize Categories
+    // Chips de categoría del directorio.
     function initCategories() {
         if (!categoryContainer) return;
 
-        // Simplified categories for Restaurant-only app
+        // Solo dos opciones: todos los restaurantes o los cercanos.
         const categories = ['Todos', 'Cerca de mí'];
         categoryContainer.innerHTML = '';
 
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderTimeout = setTimeout(() => {
             resultsContainer.innerHTML = '';
 
-            // Map and calculate distance for all data if location is available
+            // Se calcula la distancia de cada negocio cuando hay ubicación.
             const dataWithDistance = allDirectoryData.map(item => {
                 if (userLocation && item.latitude !== null && item.longitude !== null && item.latitude !== undefined && item.longitude !== undefined) {
                     return {
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const matchesCity = !cityFilter || itemCitySlug === cityFilter;
                 const isNearMeFilter = catFilter === 'Cerca de mí';
 
-                // Restrict to restaurants only
+                // Solo entran restaurantes en el resultado.
                 const isRestaurant = item.category === 'Restaurantes' || item.is_restaurant;
                 const matchesCategory = isRestaurant && (!catFilter || isNearMeFilter || item.category === catFilter);
 
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return matchesText && matchesCity && matchesCategory && matchesProximity;
             });
 
-            // Sort by distance if 'Cerca de mí' is selected
+            // Con "Cerca de mí" se ordena del más cercano al más lejano.
             if (catFilter === 'Cerca de mí') {
                 filtered.sort((a, b) => {
                     if (a.distance === null) return 1;
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const delay = (index % 9) * 0.1;
                 const isRestaurant = item.category === 'Restaurantes' || item.is_restaurant;
 
-                // Sanitize values
+                // Los datos se escapan antes de pintarlos.
                 const sName = escapeHtml(item.name);
                 const sCity = escapeHtml(item.city);
                 const sCategory = escapeHtml(item.category);
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const sLogo = escapeHtml(item.logo);
                 const sDistance = item.distance !== null ? `<span class="badge bg-success text-white position-absolute bottom-0 end-0 m-3 shadow-sm border-0" style="border-radius: 20px; padding: 6px 12px; font-size: 0.75rem; font-weight: 600;"><i class="bi bi-cursor-fill me-1"></i>a ${item.distance.toFixed(1)} km</span>` : '';
 
-                // New Card Design: Single Purple Button
+                // Tarjeta del negocio con un solo botón.
                 const buttonText = isRestaurant ? 'Ver Menú' : 'Ver Detalles';
 
                 col.innerHTML = `
@@ -256,9 +256,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 `;
 
-                // Add click event to the whole card
+                // Toda la tarjeta abre el detalle del negocio.
                 col.querySelector('.restaurant-card').addEventListener('click', (e) => {
-                    // Prevent opening modal if clicking social icons
+                    // Los enlaces sociales no abren el modal.
                     if (!e.target.closest('a') && !e.target.closest('.social-link-icon')) {
                         showBusinessDetails(item.id || item.name);
                     }
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             resultsContainer.classList.remove('results-hidden');
 
-            // Force library initialization
+            // Reinicia los componentes después de pintar.
             forceLibraryInit();
         }, 300);
     }
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (hasTragalero) window.TragaleroUI.init();
         if (hasGlf) window.glfBindButtons();
 
-        // Retry for dynamic/delayed rendering
+        // Segundo intento para las tarjetas que se pintan tarde.
         setTimeout(() => {
             if (hasTragalero) window.TragaleroUI.init();
             if (hasGlf) window.glfBindButtons();
@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const btnBg = item.btn_bg_color || '#f1c40f';
         const btnText = item.btn_text_color || '#ffffff';
 
-        // Social Media
+        // Enlaces de redes sociales.
         let socialHtml = '';
         if (item.social_media) {
             if (item.social_media.facebook) socialHtml += `<a href="${escapeHtml(item.social_media.facebook)}" target="_blank" class="social-link-icon me-2 text-primary fs-4"><i class="bi bi-facebook"></i></a>`;
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Action Buttons (Tragalero & Gloria Food)
+        // Botones de pedido y reserva.
         let actionHtml = '';
         if (isRestaurant && item.cuid && item.ruid) {
             actionHtml = `
@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 await getUserLocation();
                 currentCategory = 'Cerca de mí';
-                // Activate chip
+                // Deja activo el chip de "Cerca de mí".
                 document.querySelectorAll('#categoryChips .chip').forEach(c => {
                     if (c.textContent === 'Cerca de mí') c.classList.add('active');
                     else c.classList.remove('active');
@@ -465,6 +465,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // En pantallas chicas la barra lateral arranca cerrada.
     if (window.innerWidth < 992) {
         body.classList.remove('sidebar-open');
         body.classList.add('sidebar-closed');

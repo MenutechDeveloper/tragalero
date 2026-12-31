@@ -188,7 +188,7 @@
             transform: scale(0.9);
         }
 
-        /* Swipe Styles */
+        /* Estilos del deslizamiento */
         .swipe-hint {
             position: absolute;
             top: 0;
@@ -242,7 +242,7 @@
             margin-top: 5px;
         }
 
-        /* Tabs and Layout */
+        /* Pestañas y estructura */
         .modal-tabs {
             background: rgba(0,0,0,0.02);
             padding: 15px;
@@ -624,7 +624,7 @@
 
             await loadLeads();
 
-            // Check if status or id is in URL
+            // Revisa si la URL trae un estado o un identificador
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('status')) {
                 currentStatus = urlParams.get('status');
@@ -636,7 +636,7 @@
                 editLead(urlParams.get('id'));
             }
 
-            // Tab events
+            // Eventos de las pestañas
             document.querySelectorAll('.status-tab').forEach(tab => {
                 tab.onclick = (e) => {
                     e.preventDefault();
@@ -646,12 +646,12 @@
                 };
             });
 
-            // Search event
+            // Evento del buscador
             document.getElementById('leadSearch').oninput = (e) => {
                 renderLeads(e.target.value);
             };
 
-            // Modal Tabs
+            // Pestañas del modal
             document.querySelectorAll('.modal-tab-btn').forEach(btn => {
                 btn.onclick = () => {
                     const tabId = btn.dataset.tab;
@@ -662,7 +662,7 @@
                 };
             });
 
-            // Social Toggles
+            // Interruptores de redes sociales
             document.querySelectorAll('.social-toggle-btn').forEach(btn => {
                 btn.onclick = () => {
                     const platform = btn.dataset.platform;
@@ -672,7 +672,7 @@
                 };
             });
 
-            // Clear Social buttons
+            // Botones para limpiar las redes
             document.querySelectorAll('.clear-social').forEach(btn => {
                 btn.onclick = () => {
                     const platform = btn.dataset.platform;
@@ -686,7 +686,7 @@
                 };
             });
 
-            // Drop Zone Logic
+            // Zona para soltar archivos
             const dropZone = document.getElementById('imageDropZone');
             const fileInput = document.getElementById('leadImgInput');
 
@@ -723,10 +723,10 @@
                 reader.readAsDataURL(file);
             }
 
-            // Save button
+            // Botón de guardar
             document.getElementById('saveLeadBtn').onclick = saveLead;
 
-            // Initial load moved to after all event setup
+            // La carga inicial va al final, cuando ya hay eventos
             loadLeads();
         });
 
@@ -757,7 +757,7 @@
             const list = document.getElementById('leadsList');
             list.innerHTML = ''; // Clear first
 
-            // Weekly Reminders Section if on 'Agendados'
+            // Recordatorios semanales en la pestaña de agendados
             if (currentStatus === 'Agendados' && !searchTerm) {
                 const now = new Date();
                 const nextWeek = new Date();
@@ -828,7 +828,7 @@
                 }
 
                 card.onclick = (e) => {
-                    // Prevent editing if clicking actions
+                    // Los botones de acción no abren la edición
                     if (e.target.closest('.lead-actions') || e.target.closest('.dropdown')) return;
                     editLead(lead.id);
                 };
@@ -866,7 +866,7 @@
             });
         }
 
-        // Simple Swipe Logic
+        // Deslizamiento para cambiar de estado
         function initSwipe(el, lead) {
             let startX = 0;
             let currentX = 0;
@@ -908,10 +908,10 @@
                 const rightHint = el.querySelector('.swipe-right-hint');
 
                 if (diff > threshold && currentIndex > 0) {
-                    // Swipe Right -> Prev Status
+                    // Deslizar a la derecha: estado anterior
                     await updateLeadStatus(lead.id, statuses[currentIndex - 1]);
                 } else if (diff < -threshold && currentIndex < statuses.length - 1) {
-                    // Swipe Left -> Next Status
+                    // Deslizar a la izquierda: estado siguiente
                     await updateLeadStatus(lead.id, statuses[currentIndex + 1]);
                 } else {
                     el.style.transform = 'translateX(0)';
@@ -960,7 +960,7 @@
             btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...';
 
             try {
-                // Collect social media
+                // Junta los enlaces de redes sociales
                 const socialMedia = {};
                 document.querySelectorAll('.social-input').forEach(input => {
                     const platform = input.id.split('-')[1];
@@ -969,7 +969,7 @@
 
                 let imageUrl = document.getElementById('leadImgPreview').src;
 
-                // Don't save placeholder URL
+                // No se guarda la URL de ejemplo
                 if (imageUrl.includes('via.placeholder.com')) {
                     imageUrl = null;
                 }
@@ -1025,7 +1025,7 @@
             document.getElementById('leadModalLabel').textContent = 'Nuevo Prospecto';
             document.getElementById('status').value = currentStatus;
 
-            // Reset tabs and social
+            // Limpia las pestañas y las redes
             document.querySelector('.modal-tab-btn[data-tab="tab-info"]').click();
             document.querySelectorAll('.social-toggle-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.social-input-group').forEach(g => g.classList.add('d-none'));
@@ -1056,7 +1056,7 @@
                 placeholder.classList.remove('d-none');
             }
 
-            // Populate Social Media
+            // Llena los campos de redes sociales
             document.querySelectorAll('.social-toggle-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.social-input-group').forEach(g => g.classList.add('d-none'));
 
@@ -1077,7 +1077,7 @@
 
             if (lead.scheduled_date) {
                 const date = new Date(lead.scheduled_date);
-                // Adjust to local time for input datetime-local
+                // Ajusta la hora local del campo de fecha
                 const tzOffset = date.getTimezoneOffset() * 60000;
                 const localISODate = new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
                 document.getElementById('scheduledDate').value = localISODate;
@@ -1095,7 +1095,7 @@
             document.getElementById('quickLeadId').value = id;
             document.getElementById('quickLeadName').textContent = name;
 
-            // Set default date to today + 1 day, at 10:00 AM
+            // Fecha por defecto: mañana a las 10:00
             const date = new Date();
             date.setDate(date.getDate() + 1);
             date.setHours(10, 0, 0, 0);

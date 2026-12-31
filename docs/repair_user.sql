@@ -1,11 +1,8 @@
 -- ==========================================================
 -- SCRIPT DE REPARACIÓN DE USUARIO - TRAGALERO
 -- ==========================================================
--- Instrucciones:
--- 1. Ve al SQL Editor de tu panel de Supabase.
--- 2. Copia y pega este script.
--- 3. IMPORTANTE: Cambia 'TU_EMAIL_AQUI@ejemplo.com' por el correo de tu cuenta.
--- 4. Presiona 'Run'.
+-- Este script se pega completo en el SQL Editor de Supabase y se ejecuta con 'Run'.
+-- Antes de correrlo hay que cambiar 'TU_EMAIL_AQUI@ejemplo.com' por el correo real.
 
 -- 0. Corregir restricción de contraseña (permite sincronizar usuarios de Auth)
 ALTER TABLE public.usuarios ALTER COLUMN password DROP NOT NULL;

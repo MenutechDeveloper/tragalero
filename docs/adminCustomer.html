@@ -185,7 +185,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                // initTheme(); // Handled by theme.js
+                // initTheme(); // El tema lo aplica theme.js
                 initEvents();
                 checkAuth();
             } catch(e) { console.error("Init error:", e); }
@@ -341,7 +341,7 @@
         };
 
         function initEvents() {
-            // Pill handling moved to renderUserMenu in supabase_logic.js
+            // La pastilla del usuario se dibuja en renderUserMenu
         }
 
         window.logout = async () => {

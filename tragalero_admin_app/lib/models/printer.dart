@@ -1,3 +1,4 @@
+// Impresora Ethernet que atiende las órdenes del negocio.
 class PrinterModel {
   final String id;
   final String userId;
@@ -15,6 +16,7 @@ class PrinterModel {
     this.status = 'online',
   });
 
+  // Lee el registro de Supabase y aplica valores por omisión cuando falta un campo.
   factory PrinterModel.fromMap(Map<String, dynamic> map) {
     return PrinterModel(
       id: map['id']?.toString() ?? '',
@@ -26,6 +28,7 @@ class PrinterModel {
     );
   }
 
+  // Devuelve la impresora como mapa para guardarla o compararla.
   Map<String, dynamic> toMap() {
     return {
       'id': id,

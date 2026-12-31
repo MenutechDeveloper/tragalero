@@ -36,7 +36,7 @@
 
         .bg-mesh { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 0% 0%, rgba(255, 149, 51, 0.12) 0%, transparent 40%), radial-gradient(circle at 100% 100%, rgba(255, 149, 51, 0.08) 0%, transparent 40%); }
 
-        /* Loading Animation Overlay */
+        /* Capa de carga */
         #loading-overlay {
             position: fixed; inset: 0; background: var(--bg); z-index: 9000;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -69,10 +69,10 @@
         }
         @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 
-        /* Main Layout */
+        /* Estructura principal */
         .editor-layout { display: flex; height: 100vh; width: 100vw; }
 
-        /* Sidebar */
+        /* Barra lateral */
         .sidebar {
             width: 380px; background: var(--card); border-right: 1px solid var(--border);
             display: flex; flex-direction: column; z-index: 100; box-shadow: 10px 0 30px rgba(0,0,0,0.02);
@@ -153,7 +153,7 @@
             font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
 
-        /* Preview Area */
+        /* Área de vista previa */
         .preview-area { flex: 1; background: #f0f0f0; position: relative; display: flex; flex-direction: column; }
         .preview-toolbar {
             height: 60px; background: var(--card); border-bottom: 1px solid var(--border);
@@ -172,7 +172,7 @@
         }
         iframe { width: 100%; height: 100%; border: none; }
 
-        /* Floating Actions */
+        /* Acciones flotantes */
         .floating-actions {
             position: absolute; bottom: 30px; right: 30px; display: flex; gap: 15px;
         }
@@ -183,7 +183,7 @@
         .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 8px 20px rgba(255,149,51,0.3); }
         .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(255,149,51,0.4); }
 
-        /* Save Button Specific Styles */
+        /* Estilos del botón guardar */
         .btn-save {
             background: #333 !important;
             color: #fff !important;
@@ -196,7 +196,7 @@
 
         .hidden { display: none !important; }
 
-        /* Context Sidebar */
+        /* Barra lateral de opciones */
         .context-sidebar {
             position: fixed; left: 0; top: 0; bottom: 0; width: 340px;
             background: var(--card); border-right: 1px solid var(--border);
@@ -234,7 +234,7 @@
         }
         #save-status.active { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-        /* Multi-language switch styles */
+        /* Estilos del selector de idioma */
         .lang-switch {
             display: flex;
             align-items: center;
@@ -259,7 +259,7 @@
             color: #fff;
         }
 
-        /* Professional toggle switch */
+        /* Interruptor de diseño profesional */
         .professional-toggle {
             position: relative;
             width: 80px;
@@ -299,7 +299,7 @@
             left: 38px;
         }
 
-        /* Floating Client Drawer Sidebar (like adminWeb.html) */
+        /* Barra lateral del cliente */
         .sidebar-container {
             position: fixed; left: 0; top: 120px; z-index: 6000; pointer-events: none; display: flex; align-items: flex-start;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -371,7 +371,7 @@
     </style>
 
     <script>
-        // Global hideLoading to ensure it's accessible from safety timeout
+        // hideLoading queda global para poder llamarlo desde el temporizador
         window.hideLoading = function() {
             const overlay = document.getElementById('loading-overlay');
             if (overlay) {
@@ -380,12 +380,12 @@
                 console.log("Editor displayed (loading hidden)");
             }
         };
-        // Safety timeout: guaranteed hide at 2s regardless of module state
+        // Respaldo: la capa de carga se oculta a los 2 segundos pase lo que pase
         setTimeout(() => {
             if (window.hideLoading) window.hideLoading();
         }, 2000);
 
-        // Global Drag & Drop handling to prevent browser opening images
+        // Evita que el navegador abra las imágenes al soltarlas encima
         window.addEventListener('dragover', e => e.preventDefault(), false);
         window.addEventListener('drop', e => e.preventDefault(), false);
     </script>
@@ -655,7 +655,7 @@
             if (!baseUrl.includes('/upload/')) return url;
             const parts = baseUrl.split('/upload/');
 
-            // Check if parts[1] starts with an existing transformation segment
+            // Se revisa si la ruta ya trae una transformación aplicada
             let pathSegments = parts[1].split('/');
             if (pathSegments.length > 1) {
                 const firstSegment = pathSegments[0];
@@ -917,7 +917,7 @@
             pageData.contact.address = document.getElementById('contact-address').value;
             pageData.contact.hours = document.getElementById('contact-hours').value;
 
-            // Sync paragraphs from inputs to data
+            // Pasa los párrafos del editor a los datos
             if (pageData.paragraphs) {
                 Object.keys(pageData.paragraphs).forEach(key => {
                     const el = document.getElementById(key);
@@ -925,7 +925,7 @@
                 });
             }
 
-            // Sync titles from inputs to data
+            // Pasa los títulos del editor a los datos
             if (pageData.titles) {
                 Object.keys(pageData.titles).forEach(key => {
                     const el = document.getElementById(key);
@@ -970,13 +970,13 @@
             }
         };
 
-        // Click-to-Locate Handler
+        // Tocar el editor lleva a la sección de la vista previa
         window.addEventListener('message', (event) => {
             if (event.data.type === 'SCROLL_TO') {
                 const templateId = event.data.id;
                 console.log("MT: Scroll to requested for template element:", templateId);
 
-                // Map template IDs to editor input IDs
+                // Relación entre los bloques de la vista y los campos
                 const mapping = {
                     'nav-brand': 'site-title',
                     'hero-title': 'site-title',
@@ -1033,7 +1033,7 @@
                             behavior: 'smooth'
                         });
 
-                        // Brief highlight
+                        // Resalta un momento el campo tocado
                         el.style.transition = 'box-shadow 0.3s ease';
                         el.style.boxShadow = '0 0 15px var(--orange)';
                         setTimeout(() => {
@@ -1045,7 +1045,7 @@
             }
         });
 
-        // Function to notify iframe to scroll to matching section when editor controls are interacted with
+        // Avisa al iframe para que baje hasta la sección tocada en el editor
         window.notifyIframeScroll = function(targetTemplateId) {
             const iframe = document.getElementById('preview-iframe');
             if (iframe && iframe.contentWindow) {
@@ -1053,7 +1053,7 @@
             }
         };
 
-        // Attach focus/click listeners to editor inputs
+        // Escucha los clics de los campos del editor
         document.addEventListener('DOMContentLoaded', () => {
             const inputToTemplateMap = {
                 'site-title': 'nav-brand',
@@ -1162,7 +1162,7 @@
             const scriptInject = `<script>window.MENU_TECH_STATE = ${JSON.stringify(pageData)};<\/script>`;
             html = html.replace('</head>', `${scriptInject}\n</head>`);
 
-            // Inject actual values for exported static version
+            // Pone los valores reales en la versión exportada
             const cuid = pageData.cuid || '';
             const ruid = pageData.ruid || '';
             html = html.replace(/cuid=""/g, `cuid="${cuid}"`);
@@ -1177,12 +1177,12 @@
                 html = html.replace(/100 Tenth Avenue, New York City, NY 1001/g, pageData.heroAddress);
             }
 
-            // Handle reservations visibility in exported HTML
+            // Ajusta la visibilidad de reservas al exportar
             if (pageData.showReservations === false) {
                 html = html.replace('id="hero-reservations-wrapper" style="display: inline-block;"', 'id="hero-reservations-wrapper" style="display: none;"');
             }
 
-            // Remove disabled sections
+            // Quita las secciones desactivadas
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');
 
@@ -1212,7 +1212,7 @@
             a.click();
         };
 
-        // Initialize immediately as modules are deferred by default
+        // Arranca en cuanto el script está listo
         (async function init() {
             try {
                 initDragAndDrop();
@@ -1220,7 +1220,7 @@
             } catch (e) {
                 console.error("Initialization error", e);
             } finally {
-                // Ensure editor is shown even on error
+                // El editor se muestra aunque algo falle
                 if (window.hideLoading) window.hideLoading();
             }
         })();
@@ -1238,7 +1238,7 @@
             if (config.showInfo === undefined) config.showInfo = true;
             if (config.showDelivery === undefined) config.showDelivery = true;
 
-            // Ensure basic objects exist
+            // Crea los objetos base si no existen
             if (!config.contact) config.contact = JSON.parse(JSON.stringify(DEFAULT_DATA.contact));
             if (!config.socials) config.socials = JSON.parse(JSON.stringify(DEFAULT_DATA.socials));
             if (!config.gallery) config.gallery = JSON.parse(JSON.stringify(DEFAULT_DATA.gallery));
@@ -1248,11 +1248,11 @@
                 address: '100 Tenth Avenue, New York City, NY 1001'
             }));
 
-            // Paragraphs Migration
+            // Migración de párrafos
             if (!config.paragraphs) {
                 config.paragraphs = JSON.parse(JSON.stringify(DEFAULT_DATA.paragraphs));
             } else if (config.paragraphs["about-p1"]) {
-                // Migrate from individual keys to consolidated keys
+                // Pasa las claves sueltas a una sola estructura
                 const p = config.paragraphs;
                 config.paragraphs = {
                     about: [p["about-p1"], p["about-p2"], p["about-p3"]].filter(Boolean).join('\n\n'),
@@ -1261,25 +1261,25 @@
                     delivery: [p["delivery-p1"], p["delivery-p2"], p["delivery-p3"]].filter(Boolean).join('\n\n')
                 };
             }
-            // Ensure all required paragraph keys exist
+            // Completa las claves de párrafos que falten
             Object.keys(DEFAULT_DATA.paragraphs).forEach(key => {
                 if (config.paragraphs[key] === undefined) {
                     config.paragraphs[key] = DEFAULT_DATA.paragraphs[key];
                 }
             });
 
-            // Titles Migration
+            // Migración de títulos
             if (!config.titles) {
                 config.titles = JSON.parse(JSON.stringify(DEFAULT_DATA.titles));
             }
-            // Ensure all required title keys exist
+            // Completa las claves de títulos que falten
             Object.keys(DEFAULT_DATA.titles).forEach(key => {
                 if (config.titles[key] === undefined) {
                     config.titles[key] = DEFAULT_DATA.titles[key];
                 }
             });
 
-            // Top level fields
+            // Campos de primer nivel
             const topFields = ['heroImg', 'aboutImg1', 'aboutImg2', 'promoBg', 'cateringBg', 'deliveryImg', 'title', 'lang', 'showReservations', 'logoImg', 'heroAddress'];
             topFields.forEach(field => {
                 if (config[field] === undefined || config[field] === null || config[field] === "") {
@@ -1424,7 +1424,7 @@
             pageData = migrateData(pageData);
 
             try {
-                // 1. Check if business profile exists for this owner in businesses table (from directorymap)
+                // Primero se revisa si el dueño ya tiene ficha en businesses
                 const { data: biz } = await sb.from('businesses')
                     .select('*')
                     .eq('owner_id', ownerId)
@@ -1454,7 +1454,7 @@
                     }
                 }
 
-                // 2. Fetch template config saved in menutech_web_templates table
+                // Configuración guardada en menutech_web_templates
                 const { data, error } = await sb.from('menutech_web_templates')
                     .select('*')
                     .eq('user_id', ownerId)
@@ -1550,7 +1550,7 @@
                 if (t[key]) el.placeholder = t[key];
             });
 
-            // Update professional toggle switch
+            // Actualiza el interruptor de diseño profesional
             const toggle = document.getElementById('lang-toggle');
             const labelEn = document.getElementById('label-en');
             const labelEs = document.getElementById('label-es');
@@ -1586,7 +1586,7 @@
                 document.getElementById('info-address').value = pageData.info.address || '';
             }
 
-            // Sync paragraphs
+            // Sincroniza los párrafos
             if (pageData.paragraphs) {
                 Object.keys(pageData.paragraphs).forEach(id => {
                     const el = document.getElementById(id);
@@ -1594,7 +1594,7 @@
                 });
             }
 
-            // Sync titles
+            // Sincroniza los títulos
             if (pageData.titles) {
                 Object.keys(pageData.titles).forEach(id => {
                     const el = document.getElementById(id);
@@ -1602,7 +1602,7 @@
                 });
             }
 
-            // Sync all images
+            // Sincroniza las imágenes
             const images = [
                 { id: 'logo', url: pageData.logoImg },
                 { id: 'hero', url: pageData.heroImg },
@@ -1674,7 +1674,7 @@
                             renderGallery();
                         } else {
                             pageData[type] = secure_url;
-                            // Map type back to ID for preview update
+                            // Convierte el tipo en su identificador para la vista
                             const idMap = {
                                 logoImg: 'logo',
                                 heroImg: 'hero',
@@ -1684,7 +1684,7 @@
                                 cateringBg: 'catering',
                                 deliveryImg: 'delivery'
                             };
-                            // Fallback for types that already match ID (like 'hero')
+                            // Respaldo para tipos que ya coinciden
                             const id = idMap[type] || type;
                             const preview = document.getElementById(`${id}-preview`);
                             const placeholder = document.getElementById(`${id}-placeholder`);
@@ -1702,7 +1702,7 @@
             }
         };
 
-        // Attach functions to window
+        // Deja las funciones disponibles en window
         window.switchContext = switchContext;
         window.toggleContextSidebar = toggleContextSidebar;
         window.saveTemplate = saveTemplate;

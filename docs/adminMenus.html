@@ -45,7 +45,7 @@
 
         .dashboard-layout { display: flex; min-height: calc(100vh - 160px); gap: 40px; }
 
-        /* Unified Sidebar Container */
+        /* Contenedor único de la barra lateral */
         .sidebar-container {
             position: fixed; left: 0; top: 120px; z-index: 6000; pointer-events: none; display: flex; align-items: flex-start;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -81,7 +81,7 @@
         #top-nav { position: fixed; top: 24px; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; z-index: 5000; pointer-events: none; }
         #top-nav > * { pointer-events: auto; }
 
-        /* Premium User Pill */
+        /* Pastilla del usuario */
         #user-display-pill {
             background: var(--card); backdrop-filter: blur(20px); padding: 8px 24px; border-radius: 40px; border: 1.5px solid var(--border);
             display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); cursor: pointer; position: relative;
@@ -186,7 +186,7 @@
         @keyframes rotate { to { transform: rotate(360deg); } }
         .hidden { display: none !important; }
 
-        /* Floating Footer */
+        /* Pie de página flotante */
         #floating-footer {
             position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
             background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px);
@@ -207,7 +207,7 @@
         .btn-preview { background: var(--input); color: var(--text); border: 1px solid var(--border); }
         .btn-preview:hover { background: var(--border); transform: translateY(-3px); }
 
-        /* Menu Specific Styles */
+        /* Estilos propios del menú */
         .cover-section {
             width: 100%; height: 200px; border-radius: 36px; overflow: hidden; background: var(--input);
             border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center;
@@ -272,7 +272,7 @@
         .btn-add-dish-bottom { display: none; }
         .btn-add-dish-bottom.visible { display: block; }
 
-        /* Modal Styles */
+        /* Estilos del modal */
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
             z-index: 10000; display: none; align-items: center; justify-content: center; padding: 24px;
@@ -288,7 +288,7 @@
         @keyframes modalSlideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .modal-close { position: absolute; top: 25px; right: 25px; cursor: pointer; color: var(--text-dim); border: none; background: none; }
 
-        /* Responsive Mobile Adjustments */
+        /* Ajustes para móvil */
         @media (max-width: 768px) {
             .container { padding: 80px 12px 160px 12px; }
             #top-nav { top: 12px; left: 12px; right: 12px; }
@@ -622,7 +622,7 @@
             document.getElementById('menu-editor').classList.add('hidden');
             document.getElementById('no-menu-container').classList.add('hidden');
 
-            // Query business details from businesses table for activeOwnerId
+            // Datos del negocio activo desde la tabla businesses
             let bizData = null;
             try {
                 const { data: biz } = await sb.from('businesses')
@@ -636,7 +636,7 @@
                 console.warn("Could not query businesses for menu:", err);
             }
 
-            // Query tragalero_menus first, fallback to menutech_menus
+            // Se busca primero en tragalero_menus y luego en menutech_menus
             let { data } = await sb.from('tragalero_menus').select('*').eq('user_id', activeOwnerId).maybeSingle();
             if (!data) {
                 const fallback = await sb.from('menutech_menus').select('*').eq('user_id', activeOwnerId).maybeSingle();
@@ -654,7 +654,7 @@
                     if (!tg.id) tg.id = 'tg-' + Math.random().toString(36).substr(2, 9);
                 });
 
-                // Attach business data if available
+                // Se agregan los datos del negocio cuando existen.
                 if (bizData) {
                     if (bizData.name) menuData.restaurant_name = bizData.name;
                     if (bizData.logo_url) menuData.logo_url = bizData.logo_url;
@@ -730,7 +730,7 @@
                     else bottomBtn.classList.remove('visible');
                 }
 
-                // Dynamic Dish Buttons
+                // Botones de platillos generados
                 document.querySelectorAll('.btn-add-dish-top').forEach(tBtn => {
                     const cIdx = tBtn.dataset.catIdx;
                     const bBtn = document.getElementById(`btn-add-dish-bottom-${cIdx}`);
@@ -965,7 +965,7 @@
             const zone = document.getElementById('cover-drop-zone');
             const placeholder = document.getElementById('cover-placeholder');
 
-            // Remove existing img or video elements while preserving the placeholder and input
+            // Quita la imagen o el video anterior y conserva el marcador y el input
             const media = zone.querySelector('img, video');
             if (media) media.remove();
 
@@ -1013,7 +1013,7 @@
                 </div>
             `).join('');
 
-            // Render dishes for each category
+            // Pinta los platillos de cada categoría
             menuData.config.categories.forEach((cat, i) => renderDishes(i));
             setTimeout(setupDragZones, 100);
         }

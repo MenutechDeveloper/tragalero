@@ -1,12 +1,13 @@
+// Cambia el tema visual de la página.
 function setTheme(theme) {
     const themeButtons = document.querySelectorAll('[data-theme-value]');
     const htmlElement = document.documentElement;
 
-    // Apply theme to HTML element
+    // Aplica el tema al documento y lo guarda en el navegador.
     htmlElement.setAttribute('data-bs-theme', theme);
     localStorage.setItem('theme', theme);
 
-    // Update active state in UI
+    // Marca el botón del tema que está activo.
     themeButtons.forEach(btn => {
         if (btn.getAttribute('data-theme-value') === theme) {
             btn.classList.add('active');
@@ -15,9 +16,9 @@ function setTheme(theme) {
         }
     });
 
-    // Update logos based on theme
+    // Cambia el logo según el tema elegido.
     const logos = document.querySelectorAll('.logo-img, .login-logo, .navbar-brand img, .logo-main');
-    let logoSrc = './assets/img/tragalero.png'; // default dark (white logo)
+    let logoSrc = './assets/img/tragalero.png'; // Logo blanco, que es el del tema oscuro.
 
     if (theme === 'light') {
         logoSrc = './assets/img/tragalero_negro.png';
@@ -29,17 +30,17 @@ function setTheme(theme) {
         img.src = logoSrc;
     });
 
-    // Optional: Trigger a custom event for other scripts to respond
+    // Avisa a los demás scripts del cambio de tema.
     window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
 }
 
-// Global scope expose
+// Queda disponible para el HTML.
 window.setTheme = setTheme;
 
 document.addEventListener('DOMContentLoaded', () => {
     const themeButtons = document.querySelectorAll('[data-theme-value]');
 
-    // Load saved theme
+    // Recupera el tema guardado o usa el claro.
     let savedTheme = localStorage.getItem('theme') || 'light';
     const validThemes = ['light', 'dark', 'medio'];
     if (!validThemes.includes(savedTheme)) {

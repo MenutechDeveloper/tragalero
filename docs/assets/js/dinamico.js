@@ -205,12 +205,13 @@ function getStep3Content(platform) {
   }
 }
 
+// Pinta los pasos de conexión de la plataforma elegida.
 function activarStep3Subnav() {
   const subnav = document.querySelector('.subnav');
   const content = document.getElementById('step3-content');
   if (!subnav || !content) return;
 
-  // Mostrar contenido por defecto: Windows
+  // Windows queda seleccionado al abrir la guía.
   content.innerHTML = getStep3Content('windows');
 
   subnav.querySelectorAll('button').forEach(btn => {
@@ -222,18 +223,19 @@ function activarStep3Subnav() {
   });
 }
 
+// Cambia la sección visible y activa el botón del menú.
 function setActiveSection(section) {
   contentDiv.innerHTML = sections[section];
   buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.section === section));
 
-  // Activa animaciones si existen
+  // Animaciones de scroll, si están cargadas.
   if (typeof activarAnimacionesScroll === "function") {
     activarAnimacionesScroll();
   }
 
-  // Activa subnav Step3 solo en tutorial
+  // El submenú del paso 3 solo existe en la guía.
   if (section === 'tutorial') {
-    setTimeout(activarStep3Subnav, 50); // espera para que el DOM se cargue
+    setTimeout(activarStep3Subnav, 50); // Pequeña espera para que el DOM esté listo.
   }
 }
 
@@ -243,6 +245,6 @@ buttons.forEach(btn => {
   });
 });
 
-// Carga inicial
+// Arranque de la página.
 setActiveSection('tutorial');
 

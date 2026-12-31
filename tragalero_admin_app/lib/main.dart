@@ -8,6 +8,7 @@ import 'views/chatbot_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Conecta con Supabase antes de mostrar la interfaz.
   await Supabase.initialize(
     url: SupabaseService.supabaseUrl,
     anonKey: SupabaseService.supabaseAnonKey,
@@ -16,6 +17,7 @@ void main() async {
   runApp(const TragaleroAdminApp());
 }
 
+// Define el tema de la marca y la pantalla de entrada.
 class TragaleroAdminApp extends StatelessWidget {
   const TragaleroAdminApp({super.key});
 
@@ -39,6 +41,7 @@ class TragaleroAdminApp extends StatelessWidget {
   }
 }
 
+// Mantiene las tres pantallas montadas y cambia entre ellas con el menú inferior.
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({super.key});
 
@@ -58,6 +61,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // IndexedStack conserva el estado de cada pantalla al cambiar de pestaña.
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,

@@ -45,7 +45,7 @@
 
         .dashboard-layout { display: flex; min-height: calc(100vh - 160px); gap: 20px; position: relative; }
 
-        /* Unified Sidebar Container */
+        /* Contenedor único de la barra lateral */
         .sidebar-container {
             position: fixed; left: 0; top: 120px; z-index: 6000; pointer-events: none; display: flex; align-items: flex-start;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -78,7 +78,7 @@
         #top-nav { position: fixed; top: 24px; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; z-index: 5000; pointer-events: none; }
         #top-nav > * { pointer-events: auto; }
 
-        /* Premium User Pill */
+        /* Pastilla del usuario */
         #user-display-pill {
             background: var(--card); backdrop-filter: blur(20px); padding: 8px 24px; border-radius: 40px; border: 1.5px solid var(--border);
             display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); cursor: pointer; position: relative;
@@ -157,7 +157,7 @@
         }
         .btn-copy:hover { background: var(--orange); color: #fff; }
 
-        /* Tabs Styling */
+        /* Estilos de las pestañas */
         .tabs-container {
             display: flex; gap: 10px; margin-bottom: 20px; background: var(--card); padding: 10px; border-radius: 24px; border: 1px solid var(--border);
             overflow-x: auto; scrollbar-width: none;
@@ -172,7 +172,7 @@
         .tab-btn .count { background: rgba(0,0,0,0.1); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; }
         .tab-btn.active .count { background: rgba(255,255,255,0.2); }
 
-        /* Layout Split */
+        /* Vista dividida */
         .orders-split-view { display: flex; gap: 24px; min-height: 500px; align-items: flex-start; }
         .orders-list-pane { flex: 0 0 380px; max-height: calc(100vh - 200px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 10px; }
         .order-details-pane {
@@ -181,7 +181,7 @@
             overflow: hidden; min-height: 200px;
         }
 
-        /* Compact Card */
+        /* Tarjeta compacta */
         .order-card-compact {
             background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; cursor: pointer; transition: 0.3s;
             position: relative; overflow: hidden;
@@ -200,7 +200,7 @@
         .order-card-compact p { font-size: 0.8rem; color: var(--text-dim); }
         .order-card-compact .order-time { font-size: 0.75rem; font-weight: 600; margin-top: 10px; display: block; color: var(--orange); }
 
-        /* Full Details Styling */
+        /* Estilos del detalle completo */
         .details-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
         .details-header h2 { font-family: 'Outfit'; font-size: 1.3rem; }
         .details-header .status-tag { padding: 6px 16px; border-radius: 30px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
@@ -240,7 +240,7 @@
         .empty-details { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-dim); text-align: center; }
         .empty-details svg { width: 80px; height: 80px; opacity: 0.1; margin-bottom: 20px; }
 
-        /* History Filters */
+        /* Filtros del historial */
         .history-filters {
             display: flex; gap: 8px; margin-bottom: 15px; padding: 0 5px;
         }
@@ -252,7 +252,7 @@
         .filter-chip:hover { border-color: var(--orange); color: var(--orange); }
         .filter-chip.active { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 4px 12px rgba(255, 149, 51, 0.2); }
 
-        /* Responsive Mobile Styles */
+        /* Estilos para móvil */
         @media (max-width: 1024px) {
             .orders-split-view { flex-direction: column; height: auto; }
             .orders-list-pane { flex: none; height: auto; max-height: 400px; width: 100%; }
@@ -308,7 +308,7 @@
 
         .close-details { display: none; }
 
-        /* Toast Notification */
+        /* Aviso flotante */
         #toast-container { position: fixed; top: 24px; right: 24px; z-index: 20000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
         .toast { min-width: 320px; max-width: 440px; padding: 18px 24px; border-radius: 24px; background: #1c1f26; border: 1px solid var(--border); color: #fff; font-size: 0.9rem; font-weight: 500; box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 12px; pointer-events: auto; animation: toastSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1), toastFadeOut 0.5s 5.5s forwards; line-height: 1.4; }
         .toast.success { border-left: 6px solid var(--success); }
@@ -585,10 +585,10 @@
                     alertAudio.loop = true;
                 }
 
-                // If it's already playing, don't restart
+                // Si ya está sonando, no se reinicia
                 if (alertAudio.paused) {
                     alertAudio.play().catch(e => {
-                        // If blocked, we'll try again on next interaction
+                        // Si el navegador lo bloquea, se reintenta al siguiente toque
                         const retry = () => {
                             if (orders.some(o => o.status === 'pending')) {
                                 alertAudio.play();
@@ -810,7 +810,7 @@
                 if (reason !== null && reason.trim() !== "") updates.rejection_reason = reason;
             }
 
-            // Optimistic update
+            // La vista se actualiza antes de esperar la respuesta
             const orderIdx = orders.findIndex(o => String(o.id) === String(id));
             if (orderIdx !== -1) {
                 Object.assign(orders[orderIdx], updates);
@@ -819,12 +819,12 @@
                 if (String(selectedOrderId) === String(id)) renderDetails(orders[orderIdx]);
             }
 
-            // Attempt update in tragalero_orders with full timestamp updates first
+            // Primero se guarda el estado con su marca de tiempo
             let res = await sb.from('tragalero_orders').update(updates).eq('id', id);
             let error = res.error;
 
             if (error) {
-                // If timestamp column is missing from schema, fallback to updating status only
+                // Si la columna de tiempo no existe, solo se guarda el estado
                 console.warn('Full update failed, retrying status-only update:', error.message);
                 const statusOnlyRes = await sb.from('tragalero_orders').update({ status }).eq('id', id);
                 error = statusOnlyRes.error;

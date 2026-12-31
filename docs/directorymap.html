@@ -53,7 +53,7 @@
             border-color: var(--bs-primary);
         }
 
-        /* Drag & Drop Styles */
+        /* Estilos para arrastrar archivos */
         .upload-area {
             border: 2px dashed rgba(0,0,0,0.1);
             border-radius: 20px;
@@ -94,7 +94,7 @@
             display: none;
         }
 
-        /* Sliding Client Drawer Sidebar */
+        /* Barra lateral deslizante del cliente */
         .sidebar-container {
             position: fixed; left: 0; top: 120px; z-index: 6000; pointer-events: none; display: flex; align-items: flex-start;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -380,7 +380,7 @@
             ownerIdParam = urlParams.get('owner_id');
             targetOwnerId = ownerIdParam || sessionUser.id;
 
-            // Security: only Admin can register for someone else
+            // Solo un admin puede registrar a otra persona
             if (ownerIdParam && ownerIdParam !== sessionUser.id && sessionUser.role !== 'Admin') {
                 alert("No tienes permiso para registrar negocios a otros usuarios.");
                 window.location.href = './admin.html';
@@ -461,7 +461,7 @@
             existingBiz = null;
             resetForm();
 
-            // Set active account name label
+            // Muestra el nombre de la cuenta activa
             const activeUser = allOwners.find(o => o.id === ownerId);
             const activeNameEl = document.getElementById('active-project-name');
             if (activeNameEl) {
@@ -583,7 +583,7 @@
         const getLocBtn = document.getElementById('getLocBtn');
         const locStatus = document.getElementById('locStatus');
 
-        // Geolocation
+        // Ubicación del navegador
         if (getLocBtn) {
             getLocBtn.onclick = () => {
                 locStatus.textContent = "Obteniendo ubicación...";
@@ -603,7 +603,7 @@
             };
         }
 
-        // Drag & Drop Handlers
+        // Manejo de archivos arrastrados
         dropZone.onclick = () => fileInput.click();
 
         dropZone.addEventListener('dragover', (e) => {
@@ -641,7 +641,7 @@
             reader.readAsDataURL(file);
         }
 
-        // Color sync helpers
+        // Utilidades para igualar colores
         function setupColorSync(pickerId, textId) {
             const picker = document.getElementById(pickerId);
             const text = document.getElementById(textId);
@@ -673,7 +673,7 @@
             statusMsg.className = 'alert d-none';
 
             try {
-                // Check business limit for target user if creating brand new business
+                // Revisa el límite de negocios del usuario
                 if (!existingBiz && sessionUser.role !== 'Admin') {
                     const { count, error: countError } = await supabaseClient
                         .from('businesses')
@@ -682,7 +682,7 @@
 
                     if (countError) throw countError;
 
-                    // Fetch user specific limit
+                    // Límite de negocios del usuario
                     const { data: userData, error: userError } = await supabaseClient
                         .from('usuarios')
                         .select('max_businesses, is_active')

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+// Producto individual dentro de una orden.
 class OrderItem {
   final String name;
   final double price;
@@ -19,6 +20,7 @@ class OrderItem {
     this.instructions,
   });
 
+  // Arma el producto con los datos que llegan de Supabase.
   factory OrderItem.fromMap(Map<String, dynamic> map) {
     return OrderItem(
       name: map['name'] ?? 'Platillo',
@@ -31,6 +33,7 @@ class OrderItem {
     );
   }
 
+  // Devuelve el producto en el formato que guarda la base de datos.
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -44,6 +47,7 @@ class OrderItem {
   }
 }
 
+// Orden completa con los datos del cliente y sus productos.
 class OrderModel {
   final dynamic id;
   final String userId;
@@ -55,7 +59,8 @@ class OrderModel {
   final String? paymentMethod;
   final List<OrderItem> items;
   final double total;
-  final String status; // pending, accepted, preparing, finished, delivered, rejected
+  // Estados manejados: pending, accepted, preparing, finished, delivered, rejected
+  final String status;
   final DateTime createdAt;
 
   OrderModel({
@@ -73,6 +78,7 @@ class OrderModel {
     required this.createdAt,
   });
 
+  // Normaliza los campos de la orden y decodifica los productos si vienen como texto.
   factory OrderModel.fromMap(Map<String, dynamic> map) {
     List<OrderItem> parsedItems = [];
     if (map['items'] != null) {
@@ -102,6 +108,7 @@ class OrderModel {
     );
   }
 
+  // Serializa la orden para escribirla en Supabase.
   Map<String, dynamic> toMap() {
     return {
       'id': id,

@@ -41,8 +41,8 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='usuarios' AND column_name='gallery_type') THEN
         ALTER TABLE public.usuarios ADD COLUMN gallery_type TEXT DEFAULT 'grid';
     END IF;
-    -- Update role check constraint if needed (complex via SQL, typically done manually or by dropping and recreating if safe)
-    -- For safety in this setup, we assume IF NOT EXISTS handles the initial creation with the correct check.
+    -- La restricción del campo role se ajusta a mano si la tabla ya existía;
+    -- aquí se supone que IF NOT EXISTS creó la tabla con la restricción correcta.
 END $$;
 
 -- 4. TABLA DE GALERIA

@@ -1,7 +1,4 @@
-/**
- * Configuración de herramientas para el Bento Grid.
- * Aquí puedes agregar, quitar o editar los nombres y enlaces de las herramientas.
- */
+// Herramientas del Bento Grid: nombre, enlace y si son solo para administradores.
 const TOOLS_CONFIG = [
     { name: "Web Building", url: "https://tragalero.com/herramientas/web-building" },
     { name: "Marketing kit", url: "https://tragalero.com/herramientas/marketing-kit" },

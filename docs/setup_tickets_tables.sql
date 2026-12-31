@@ -3,10 +3,9 @@
 -- ==========================================================
 
 /*
-INSTRUCCIONES:
-1. Ve a tu panel de Supabase -> SQL Editor.
-2. Copia y pega el contenido de este archivo y haz clic en 'Run'.
-3. Esto creará las tablas tragalero_tickets, menutech_tickets y tragalero_printers con RLS y Realtime.
+El script se pega completo en Supabase -> SQL Editor y se ejecuta con 'Run'.
+Crea las tablas tragalero_tickets, menutech_tickets y tragalero_printers, con
+sus políticas RLS y la actualización en tiempo real.
 */
 
 -- 1. TABLA PARA CONFIGURACIÓN DE TICKETS DE IMPRESIÓN

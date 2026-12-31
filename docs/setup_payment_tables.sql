@@ -1,6 +1,6 @@
 -- ====================================================================
 -- SCRIPT DE CONFIGURACIÓN DE TABLAS DE PAGOS EN LÍNEA EN SUPABASE
--- Ejecutar este script en el Editor SQL de tu panel de Supabase
+-- Este script se ejecuta completo en el Editor SQL de Supabase
 -- ====================================================================
 
 -- 1. Crear la tabla de configuración de pagos por cliente (OAuth Connect)

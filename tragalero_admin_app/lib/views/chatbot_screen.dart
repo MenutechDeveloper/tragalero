@@ -3,6 +3,7 @@ import '../models/order.dart';
 import '../services/supabase_service.dart';
 import '../services/tts_service.dart';
 
+// Chat del asistente que responde dudas sobre las órdenes del negocio.
 class ChatbotScreen extends StatefulWidget {
   const ChatbotScreen({super.key});
 
@@ -12,6 +13,7 @@ class ChatbotScreen extends StatefulWidget {
 
 class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _inputController = TextEditingController();
+  // Historial de la conversación; el bot abre con un saludo.
   final List<Map<String, String>> _messages = [
     {
       'role': 'bot',
@@ -19,6 +21,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     }
   ];
 
+  // Órdenes que se usan como contexto al responder.
   List<OrderModel> _activeOrders = [];
   bool _isLoading = false;
 
@@ -28,6 +31,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     _loadActiveOrdersContext();
   }
 
+  // Carga las órdenes al abrir la pantalla.
   Future<void> _loadActiveOrdersContext() async {
     final orders = await SupabaseService.fetchOrders();
     setState(() {
@@ -35,6 +39,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
   }
 
+  // Muestra el mensaje del usuario y espera la respuesta del asistente.
   Future<void> _sendMessage() async {
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
@@ -45,7 +50,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       _isLoading = true;
     });
 
-    // Generate response using local order context awareness or Edge Function
+    // La respuesta sale del contexto local o de la función de Supabase.
     final botResponse = await _generateOrderAwareResponse(text);
 
     setState(() {
@@ -56,9 +61,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     TtsService.speakText(botResponse);
   }
 
+  // Resuelve preguntas sobre órdenes con los datos ya cargados.
   Future<String> _generateOrderAwareResponse(String prompt) async {
     final lower = prompt.toLowerCase();
 
+    // Preguntas sobre órdenes, clientes, pendientes o totales.
     if (lower.contains('orden') || lower.contains('pedido') || lower.contains('cliente') || lower.contains('pendiente') || lower.contains('total')) {
       if (_activeOrders.isEmpty) {
         return 'Actualmente no tienes órdenes registradas en tu sistema.';
@@ -79,13 +86,13 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         return 'Tienes ${inProcess.length} orden(es) en proceso. Cliente: ${inProcess.first.customerName}.';
       }
 
-      // Default last order info
+      // Resumen de la última orden cuando la pregunta es general.
       final last = _activeOrders.first;
       final itemsStr = last.items.map((i) => '${i.quantity}x ${i.name}').join(', ');
       return 'Tu última orden es #${last.id} de ${last.customerName} por \$${last.total.toStringAsFixed(2)}. Productos: $itemsStr. Estado: ${last.status}.';
     }
 
-    // Call Supabase Edge Function ai-assistant
+    // Para otros temas se consulta la función ai-assistant.
     try {
       final user = SupabaseService.currentUser;
       if (user != null) {
@@ -99,9 +106,10 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         }
       }
     } catch (e) {
-      // Fallback
+      // Sin respuesta de la función, se usa el texto por defecto.
     }
 
+    // Respuesta de cortesía cuando no hay datos que mostrar.
     return '¡Entendido! ¿En qué otra consulta sobre tus órdenes te puedo asistir?';
   }
 
@@ -113,7 +121,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       ),
       body: Column(
         children: [
-          // Thought Bubble Banner
+          // Aviso con el número de órdenes pendientes.
           Container(
             width: double.infinity,
             margin: const EdgeInsets.all(12),
@@ -142,7 +150,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
           ),
 
-          // Messages
+          // Hilo de mensajes de la conversación.
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(12),
@@ -171,13 +179,14 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
           ),
 
+          // Indicador mientras se arma la respuesta.
           if (_isLoading)
             const Padding(
               padding: EdgeInsets.all(8.0),
               child: CircularProgressIndicator(color: Color(0xFFFF9533)),
             ),
 
-          // Input field
+          // Campo de texto para la pregunta.
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
