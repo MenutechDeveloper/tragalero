@@ -1,12 +1,8 @@
-/**
- * Tragalero AI Chatbot Widget
- * Integrates OpenAI Assistant / Gemini, Speech Recognition (Voice tool), Speech Synthesis (Voice output),
- * Drag-and-Drop Cloudinary image attachments, prominent 3D GLTF character, dynamic dish price updates in tragalero_menus,
- * business knowledge learning from tragalero_knowledge, and 5-day lead time task creation in tragalero_tasks.
- */
+// Widget del chatbot de Tragalero: conversa con la función ai-assistant, acepta
+// imágenes por arrastre, lee las respuestas en voz alta y actualiza el menú del negocio.
 
 (function () {
-    // 1. Inject CSS if not present
+    // Carga los estilos e iconos del widget una sola vez.
     if (!document.getElementById('tragalero-bootstrap-icons-css') && !document.querySelector('link[href*="bootstrap-icons"]')) {
         const biLink = document.createElement('link');
         biLink.id = 'tragalero-bootstrap-icons-css';
@@ -36,7 +32,7 @@
     let currentUser = null;
     let isTtsEnabled = localStorage.getItem('tragalero_chatbot_tts') !== 'false';
 
-    // 2. Build DOM elements
+    // Construye la ventana del chat.
     async function startChatbot() {
         initChatbotUI();
         initSpeechRecognition();
@@ -150,7 +146,7 @@
 
         document.body.appendChild(container);
 
-        // Event Listeners
+        // Eventos de la ventana del chat.
         const fab = document.getElementById('chatbot-fab-btn');
         const win = document.getElementById('chatbot-window');
         const closeBtn = document.getElementById('chatbot-close-btn');
@@ -209,7 +205,7 @@
 
         micBtn.onclick = () => toggleVoiceRecognition();
 
-        // Setup Drag & Drop for Image Files onto Chatbot Window
+        // Arrastrar una imagen sobre la ventana la adjunta.
         win.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -330,7 +326,7 @@
         const userMsg = textInput.value.trim();
         if (!userMsg && !attachedImageUrl) return;
 
-        // Display user message
+        // Muestra el mensaje del usuario.
         addUserMessage(userMsg, attachedImageUrl);
         textInput.value = '';
 
@@ -338,7 +334,7 @@
         attachedImageUrl = null;
         document.getElementById('preview-attachment-bar').classList.add('hidden');
 
-        // Loading indicator
+        // Indicador mientras responde la IA.
         const typingId = addTypingIndicator();
 
         if (!currentUser && typeof getLoggedInUser === 'function') {
@@ -351,10 +347,10 @@
             return;
         }
 
-        // Determine target user ID (Check if admin is switching context on adminMenus.html)
+        // Usuario destino: el admin puede estar revisando otro negocio.
         const targetUserId = (typeof activeOwnerId !== 'undefined' && activeOwnerId) ? activeOwnerId : currentUser.id;
 
-        // 1. Call Edge Function 'ai-assistant' (Google Gemini / OpenAI compatible)
+        // Respuesta principal desde la función ai-assistant.
         try {
             const sbClient = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
             if (sbClient) {
@@ -383,7 +379,7 @@
 
                 if (error) {
                     console.error("Error devuelto por la Edge Function de la IA:", error);
-                    // Attempt local client-side AI fallback if edge function unavailable
+                    // Si la función no responde, se intenta la respuesta local.
                     const localReply = await processClientSideAI(userMsg, imageForMsg, targetUserId);
                     removeTypingIndicator(typingId);
                     addBotMessage(localReply);
@@ -408,7 +404,7 @@
         const targetUserId = (typeof userIdArg === 'string') ? userIdArg : (userIdArg ? userIdArg.id : currentUser?.id);
 
         if (sb && targetUserId) {
-            // Check for learned business knowledge first
+            // Primero se revisa el conocimiento aprendido del negocio.
             try {
                 const { data: knowledge } = await sb.from('tragalero_knowledge').select('*').eq('user_id', targetUserId);
                 if (knowledge && knowledge.length > 0) {
@@ -420,11 +416,11 @@
                 }
             } catch (e) {}
 
-            // Check for Menu Operations (Add dish, change price, add category, etc.)
+            // Después se revisan las operaciones sobre el menú.
             const isMenuIntent = lowerMsg.includes('agrega') || lowerMsg.includes('añade') || lowerMsg.includes('crea') || lowerMsg.includes('nuevo') || lowerMsg.includes('precio') || lowerMsg.includes('cambia') || lowerMsg.includes('actualiz') || lowerMsg.includes('pon') || lowerMsg.includes('modific') || lowerMsg.includes('cuesta') || lowerMsg.includes('platillo') || lowerMsg.includes('menu') || lowerMsg.includes('menú') || lowerMsg.includes('categoria') || lowerMsg.includes('categoría');
 
             if (isMenuIntent) {
-                // Fetch user's current menu by targetUserId
+                // Menú actual del negocio.
                 let { data: menu } = await sb.from('tragalero_menus').select('*').eq('user_id', targetUserId).maybeSingle();
                 if (!menu) {
                     const fallback = await sb.from('menutech_menus').select('*').eq('user_id', targetUserId).maybeSingle();
@@ -445,7 +441,7 @@
                     menu.config.categories.push({ name: 'General', dishes: [] });
                 }
 
-                // Check if user is asking to UPDATE an existing dish price
+                // Cambio de precio de un platillo que ya existe.
                 const numbers = lowerMsg.match(/\d+(?:\.\d+)?/g);
                 let targetPrice = numbers ? parseFloat(numbers[numbers.length - 1]) : null;
 
@@ -481,7 +477,7 @@
                     return `¡Listo! Menú actualizado.`;
                 }
 
-                // Otherwise: ADD A NEW DISH / CATEGORY
+                // Alta de un platillo o de una categoría.
                 let targetCategoryName = null;
                 const categoryMatch = lowerMsg.match(/(?:categoria|categoría)\s+(?:de\s+)?([a-z0-9áéíóúñ\s]+?)(?=\s+(?:llamalo|llamado|llama|ponle|con|precio|chico|grande|$))/i);
                 if (categoryMatch) {
@@ -568,7 +564,7 @@
                 return `¡Listo! Menú actualizado.`;
             }
 
-            // Check if intent is CS Task / Post creation
+            // Tareas de contenido o publicaciones.
             const isTaskIntent = lowerMsg.includes('post') || lowerMsg.includes('facebook') || lowerMsg.includes('publica') || lowerMsg.includes('redes') || lowerMsg.includes('diseño') || lowerMsg.includes('imagen') || lowerMsg.includes('foto') || lowerMsg.includes('instagram') || imageUrl;
 
             if (isTaskIntent) {
@@ -622,7 +618,7 @@
         msgs.appendChild(div);
         msgs.scrollTop = msgs.scrollHeight;
 
-        // Speak aloud if TTS enabled
+        // Lectura en voz alta si está activada.
         speakBotMessage(text);
     }
 

@@ -1,6 +1,6 @@
 /**
- * Tragalero Gallery Web Component
- * Usage: <tragalero-gallery domain="yoursite.com"></tragalero-gallery>
+ * Galería de Tragalero como componente web.
+ * Se usa así: <tragalero-gallery domain="yoursite.com"></tragalero-gallery>
  */
 class TragaleroGallery extends HTMLElement {
     constructor() {
@@ -47,13 +47,13 @@ class TragaleroGallery extends HTMLElement {
             type: attrType || 'grid'
         };
 
-        // Case 1: Manual override via images-list attribute
+        // Caso 1: las imágenes llegan en el atributo images-list.
         if (attrImages) {
             result.images = attrImages.split(',').filter(u => u.trim()).map(url => ({ image_url: url.trim() }));
             return result;
         }
 
-        // Case 2: Fetch from Supabase based on domain
+        // Caso 2: se piden a Supabase según el dominio del negocio.
         if (!this.supabase) await this.initSupabase();
         try {
             const imagesPromise = this.supabase
@@ -62,7 +62,7 @@ class TragaleroGallery extends HTMLElement {
                 .eq('domain', domain)
                 .order('created_at', { ascending: false });
 
-            // If we already have a type override, don't fetch it from DB
+            // Si el tipo ya viene fijado, no se consulta la base.
             const typePromise = attrType
                 ? Promise.resolve({ data: { gallery_type: attrType } })
                 : this.supabase
@@ -95,7 +95,7 @@ class TragaleroGallery extends HTMLElement {
     async loadSwiper() {
         const loadCSS = () => new Promise((resolve) => {
             const cssUrl = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css';
-            // Check global head first to avoid multiple injections
+            // Se revisa el head para no inyectar los estilos dos veces.
             if (document.querySelector(`link[href="${cssUrl}"]`)) return resolve();
             const link = document.createElement('link');
             link.rel = 'stylesheet';
@@ -134,7 +134,7 @@ class TragaleroGallery extends HTMLElement {
         let ghost = document.createElement('div');
         ghost.className = 'gallery-item ghost';
 
-        // --- Drag and Drop Reordering ---
+        // Reacomodo de las imágenes con arrastre.
         items.forEach(item => {
             item.ondragstart = (e) => {
                 const isResizeHandle = e.target.closest('.resize-handle');
@@ -148,7 +148,7 @@ class TragaleroGallery extends HTMLElement {
                 item.classList.add('is-dragging');
                 e.dataTransfer.effectAllowed = 'move';
 
-                // Ensure ghost matches dimensions of dragging item
+                // El clon que se arrastra toma el tamaño de la imagen original.
                 ghost.style.gridColumn = item.style.gridColumn;
                 ghost.style.gridRow = item.style.gridRow;
             };
@@ -179,7 +179,7 @@ class TragaleroGallery extends HTMLElement {
                 if (distance < minDistance) {
                     minDistance = distance;
                     closestItem = item;
-                    // Check if mouse is more to the right or bottom of the center
+                    // Decide el lado donde se suelta según la posición del cursor.
                     insertAfter = e.clientX > centerX || e.clientY > centerY;
                 }
             });
@@ -211,7 +211,7 @@ class TragaleroGallery extends HTMLElement {
             }
         };
 
-        // --- Fluid Resizing logic ---
+        // Cambio de tamaño de cada bloque con las esquinas.
         let startX, startY, startW, startH, startCol, startRow, activeItem = null, activeHandle = null;
         let resizeGhost = document.createElement('div');
         resizeGhost.className = 'gallery-item ghost resize-ghost';
@@ -265,7 +265,7 @@ class TragaleroGallery extends HTMLElement {
                 newRowStart = startRow + deltaY;
             }
 
-            // Boundary constraints
+            // Límites para que el bloque no se salga de la cuadrícula.
             newW = Math.max(1, newW);
             newH = Math.max(1, newH);
             newColStart = Math.max(1, Math.min(maxCols, newColStart));
@@ -386,7 +386,7 @@ class TragaleroGallery extends HTMLElement {
                         margin: 0 auto;
                     }
 
-                    /* Bento Grid Styles */
+                    /* Estilos de la cuadrícula tipo bento */
                     .gallery-bento {
                         display: grid;
                         grid-template-columns: repeat(6, 1fr);
@@ -426,7 +426,7 @@ class TragaleroGallery extends HTMLElement {
                         z-index: 1;
                     }
 
-                    /* Bento Specific Admin States */
+                    /* Estados del editor para la vista bento */
                     .gallery-item.is-dragging { opacity: 0.5; transform: scale(0.95); z-index: 100; pointer-events: none; }
                     .gallery-item.is-resizing { transition: none; z-index: 101; }
                     .ghost { background: var(--orange, #ff9533) !important; opacity: 0.2 !important; border: 2px dashed var(--orange, #ff9533); }
@@ -441,7 +441,7 @@ class TragaleroGallery extends HTMLElement {
                     }
                     .gallery-item:hover img { transform: scale(1.06); }
 
-                    /* Admin Styles */
+                    /* Estilos del modo administrador */
                     .admin-overlay {
                         position: absolute;
                         inset: 0;
@@ -481,7 +481,7 @@ class TragaleroGallery extends HTMLElement {
 
                     .loader { text-align: center; padding: 60px; color: #ff9533; font-weight: 600; letter-spacing: 1px; }
 
-                    /* Resize Handles - Bento */
+                    /* Agarres para redimensionar en la vista bento */
                     .resize-handle {
                         position: absolute;
                         z-index: 20;
@@ -489,7 +489,7 @@ class TragaleroGallery extends HTMLElement {
                     }
                     .gallery-item:hover .resize-handle { display: block; }
 
-                    /* Corners - Professional minimalist dots */
+                    /* Esquinas con puntos para el arrastre */
                     .handle-corner {
                         width: 12px; height: 12px;
                         background: #fff;
@@ -503,7 +503,7 @@ class TragaleroGallery extends HTMLElement {
                     .handle-bl { bottom: -6px; left: -6px; cursor: nesw-resize; }
                     .handle-br { bottom: -6px; right: -6px; cursor: nwse-resize; }
 
-                    /* Side handles - Professional bars */
+                    /* Barras laterales para cambiar el alto */
                     .handle-side { background: transparent; transition: background 0.3s; }
                     .handle-side:hover { background: rgba(255,149,51,0.2); }
 
@@ -519,7 +519,7 @@ class TragaleroGallery extends HTMLElement {
                         :host([admin-mode]) .gallery-bento { background-size: calc((100% + 10px) / 3) 110px; }
                     }
 
-                    /* Slider specific styles */
+                    /* Estilos propios del carrusel */
                     .swiper { width: 100%; max-width: 1200px; margin: 0 auto; padding: 50px 0; overflow: hidden; position: relative; }
                     .swiper-wrapper { display: flex; align-items: center; }
                     .swiper-slide {
@@ -675,15 +675,13 @@ class TragaleroGallery extends HTMLElement {
     }
 }
 
-// Expose the class for potential manual interaction
+// La clase queda expuesta por si se necesita usar a mano.
 window.TragaleroGallery = TragaleroGallery;
 if (!customElements.get('tragalero-gallery')) {
     customElements.define('tragalero-gallery', TragaleroGallery);
 }
 
-/**
- * Tragalero Promotions Web Component Base Class
- */
+// Base de los componentes de promociones del negocio.
 class TragaleroPromoBase extends HTMLElement {
     constructor(eventType) {
         super();
@@ -735,7 +733,7 @@ class TragaleroPromoBase extends HTMLElement {
         const start = promo.start_date ? new Date(promo.start_date) : null;
         const end = promo.end_date ? new Date(promo.end_date) : null;
 
-        // Default event dates fallback if no dates provided
+        // Fechas por defecto cuando la promoción no trae fechas.
         if (!start && !end) {
             const currentYear = now.getFullYear();
             let eventDate;
@@ -768,7 +766,7 @@ class TragaleroPromoBase extends HTMLElement {
         const velocidad = parseFloat(this.getAttribute("velocidad")) || 1;
         const opacidad = parseFloat(this.getAttribute("opacidad")) || 0.8;
 
-        // Particle generation based on event type
+        // Las partículas cambian según el tipo de evento.
         let particles = "";
         if (this.eventType === 'christmas') {
             const snowImages = [
@@ -815,7 +813,7 @@ class TragaleroPromoBase extends HTMLElement {
                 }
                 .promo-container { font-family: 'Plus Jakarta Sans', sans-serif; }
 
-                /* Particles */
+                /* Partículas */
                 .particle {
                     position: absolute; top: -20px; background-size: contain; background-repeat: no-repeat;
                     animation: fall linear infinite; will-change: transform; opacity: 0.8;
@@ -833,7 +831,7 @@ class TragaleroPromoBase extends HTMLElement {
                     50% { opacity: 0.8; transform: scale(1.1); }
                 }
 
-                /* Halloween Smoke */
+                /* Humo de Halloween */
                 .smoke-layer {
                     position: absolute; inset: 0; background: url("https://menutechdeveloper.github.io/libreria/smoke5.png") repeat;
                     background-size: cover; opacity: 0.15; filter: blur(4px); animation: moveSmoke 60s linear infinite;
@@ -985,8 +983,9 @@ customElements.define('tragalero-orders', class extends TragaleroActionBase { co
 customElements.define('tragalero-reservations', class extends TragaleroActionBase { constructor() { super('reservations'); } });
 
 /**
- * Tragalero Menu Web Component
- * Usage: <tragalero-menu slug="frank"></tragalero-menu> or <tragalero-menu domain="example.com"></tragalero-menu>
+ * Menú del negocio como componente web.
+ * Se usa así: <tragalero-menu slug="frank"></tragalero-menu> o
+ * <tragalero-menu domain="example.com"></tragalero-menu>
  */
 class TragaleroMenu extends HTMLElement {
     constructor() {
@@ -1099,7 +1098,7 @@ if (!customElements.get('menutech-platform-orders')) {
     customElements.define('menutech-platform-orders', class extends TragaleroPlatformOrders {});
 }
 
-// Global TragaleroUI object for legacy compatibility
+// Objeto global que siguen usando las páginas anteriores.
 window.TragaleroUI = {
     init: () => {
         console.log("TragaleroUI components initialized");

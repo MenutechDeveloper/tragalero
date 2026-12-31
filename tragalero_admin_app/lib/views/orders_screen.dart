@@ -4,6 +4,7 @@ import '../services/supabase_service.dart';
 import '../services/printer_service.dart';
 import '../services/tts_service.dart';
 
+// Lista las órdenes en pestañas según su estado.
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
 
@@ -19,6 +20,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
+    // Cuatro pestañas fijas y la suscripción en tiempo real arrancan aquí.
     _tabController = TabController(length: 4, vsync: this);
     _loadOrders();
     _setupRealtimeSubscription();
@@ -30,6 +32,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
     super.dispose();
   }
 
+  // Trae las órdenes del usuario desde Supabase.
   Future<void> _loadOrders() async {
     setState(() => _isLoading = true);
     final fetched = await SupabaseService.fetchOrders();
@@ -39,18 +42,21 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
     });
   }
 
+  // Refleja en pantalla los cambios que llegan en tiempo real.
   void _setupRealtimeSubscription() {
     SupabaseService.subscribeToOrders((payload) {
+      // Orden nueva: se agrega al inicio y se anuncia por voz.
       if (payload['eventType'] == 'INSERT') {
         final newOrder = OrderModel.fromMap(payload['new']);
         if (!_orders.any((o) => o.id.toString() == newOrder.id.toString())) {
           setState(() {
             _orders.insert(0, newOrder);
           });
-          // Trigger Voice speech synthesis and sound alert on new order
+          // Aviso de voz para que el negocio no pierda la orden.
           TtsService.speakNewOrder(newOrder);
         }
       } else if (payload['eventType'] == 'UPDATE') {
+        // Cambio de estado: se reemplaza la orden en la lista.
         final updated = OrderModel.fromMap(payload['new']);
         final index = _orders.indexWhere((o) => o.id.toString() == updated.id.toString());
         if (index != -1) {
@@ -59,6 +65,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
           });
         }
       } else if (payload['eventType'] == 'DELETE') {
+        // Orden eliminada: se retira de la lista.
         final oldId = payload['old']['id'].toString();
         setState(() {
           _orders.removeWhere((o) => o.id.toString() == oldId);
@@ -67,6 +74,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
     });
   }
 
+  // Agrupa las órdenes por estado para cada pestaña.
   List<OrderModel> _getFilteredOrders(String statusGroup) {
     if (statusGroup == 'pending') {
       return _orders.where((o) => o.status == 'pending').toList();
@@ -81,6 +89,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    // Conteos que acompañan el título de cada pestaña.
     final pendingCount = _getFilteredOrders('pending').length;
     final acceptedCount = _getFilteredOrders('accepted').length;
     final finishedCount = _getFilteredOrders('finished').length;
@@ -129,6 +138,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
     );
   }
 
+  // Lista de órdenes o aviso cuando la pestaña está vacía.
   Widget _buildOrderList(List<OrderModel> orders) {
     if (orders.isEmpty) {
       return const Center(
@@ -156,6 +166,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
   Widget _buildOrderCard(OrderModel order) {
     final timeStr = "${order.createdAt.hour.toString().padLeft(2, '0')}:${order.createdAt.minute.toString().padLeft(2, '0')}";
 
+    // Color y texto según el estado de la orden.
     Color statusColor = const Color(0xFFFF9533);
     String statusText = 'Pendiente';
 
@@ -214,6 +225,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
             const SizedBox(height: 8),
             Row(
               children: [
+                // Contacto y hora en que entró la orden.
                 const Icon(Icons.phone, size: 14, color: Colors.grey),
                 const SizedBox(width: 4),
                 Text(order.customerPhone, style: const TextStyle(color: Colors.grey, fontSize: 13)),
@@ -223,6 +235,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
                 Text(timeStr, style: const TextStyle(color: Colors.grey, fontSize: 13)),
               ],
             ),
+            // Dirección, solo cuando la orden la incluye.
             if (order.address.isNotEmpty) ...[
               const SizedBox(height: 4),
               Row(
@@ -235,6 +248,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
                 ],
               ),
             ],
+            // Productos de la orden.
             const Divider(height: 20),
             Container(
               padding: const EdgeInsets.all(10),
@@ -261,6 +275,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                // Total a cobrar.
                 const Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 Text('\$${order.total.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFFFF9533))),
               ],
@@ -268,7 +283,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
             const SizedBox(height: 12),
             Row(
               children: [
-                // Print Ticket Button for Epson TM-T20III
+                // Botón de impresión para la Epson configurada.
                 IconButton(
                   icon: const Icon(Icons.print, color: Color(0xFFFF9533)),
                   tooltip: 'Imprimir Ticket Epson',
@@ -294,6 +309,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
     );
   }
 
+  // Acciones disponibles según el estado de la orden.
   Widget _buildActionButtons(OrderModel order) {
     if (order.status == 'pending') {
       return Row(

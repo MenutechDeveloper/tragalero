@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
 
+// Reúne las llamadas a Supabase que usa la app: órdenes y tiempo real.
 class SupabaseService {
   static const String supabaseUrl = 'https://jqmmzufomzcsyzdskxze.supabase.co';
   static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpxbW16dWZvbXpjc3l6ZHNreHplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NDE1NTgsImV4cCI6MjA4ODMxNzU1OH0.mAd28JHZmLZGLd4Z3r59SgtSdeEpMyZd_WJdrD381Vs';
@@ -9,7 +10,7 @@ class SupabaseService {
 
   static User? get currentUser => client.auth.currentUser;
 
-  /// Fetches orders for the active user sorted by date
+  // Trae las órdenes del usuario activo, de la más reciente a la más antigua.
   static Future<List<OrderModel>> fetchOrders() async {
     final user = currentUser;
     if (user == null) return [];
@@ -25,13 +26,14 @@ class SupabaseService {
         .toList();
   }
 
-  /// Updates order status in real-time
+  // Cambia el estado de la orden y guarda la hora del cambio.
   static Future<bool> updateOrderStatus(dynamic orderId, String newStatus, {String? rejectionReason}) async {
     try {
       final updates = <String, dynamic>{
         'status': newStatus,
       };
 
+      // Cada estado deja su propia marca de tiempo.
       final now = DateTime.now().toIso8601String();
       if (newStatus == 'accepted') updates['accepted_at'] = now;
       if (newStatus == 'preparing') updates['preparing_at'] = now;
@@ -45,7 +47,7 @@ class SupabaseService {
       await client.from('tragalero_orders').update(updates).eq('id', orderId);
       return true;
     } catch (e) {
-      // Fallback update status only if timestamp column missing
+      // Si la columna de tiempo no existe, actualiza solo el estado.
       try {
         await client.from('tragalero_orders').update({'status': newStatus}).eq('id', orderId);
         return true;
@@ -55,7 +57,7 @@ class SupabaseService {
     }
   }
 
-  /// Listens to real-time order changes
+  // Escucha los cambios de las órdenes del usuario en tiempo real.
   static RealtimeChannel subscribeToOrders(Function(Map<String, dynamic> payload) onOrderChange) {
     final user = currentUser;
     final userId = user?.id ?? '';

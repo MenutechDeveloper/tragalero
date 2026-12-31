@@ -4,10 +4,7 @@ const MT_UI_CONFIG = {
 };
 
 /**
- * Cloudinary Optimization Helper
- * @param {string} url - Original Cloudinary URL
- * @param {object} options - Optimization options (width, height, crop)
- * @returns {string} Optimized URL
+ * Ajusta una URL de Cloudinary con el ancho, alto y recorte pedidos.
  */
 window.optimizeCloudinaryUrl = (url, options = {}) => {
     if (!url || typeof url !== 'string' || !url.includes('res.cloudinary.com')) return url;
@@ -15,7 +12,7 @@ window.optimizeCloudinaryUrl = (url, options = {}) => {
     if (!baseUrl.includes('/upload/')) return url;
     const parts = baseUrl.split('/upload/');
 
-    // Check if parts[1] starts with an existing transformation segment
+    // Se revisa si la ruta ya trae una transformación aplicada.
     let pathSegments = parts[1].split('/');
     if (pathSegments.length > 1) {
         const firstSegment = pathSegments[0];
@@ -41,8 +38,8 @@ window.optimizeCloudinaryUrl = (url, options = {}) => {
 };
 
 /**
- * Menutech Gallery Web Component
- * Usage: <menutech-gallery domain="yoursite.com"></menutech-gallery>
+ * Galería de Menutech como componente web.
+ * Se usa así: <menutech-gallery domain="yoursite.com"></menutech-gallery>
  */
 class MenutechGallery extends HTMLElement {
     constructor() {
@@ -86,13 +83,13 @@ class MenutechGallery extends HTMLElement {
             type: attrType || 'grid'
         };
 
-        // Case 1: Manual override via images-list attribute
+        // Caso 1: las imágenes llegan en el atributo images-list.
         if (attrImages) {
             result.images = attrImages.split(',').filter(u => u.trim()).map(url => ({ image_url: url.trim() }));
             return result;
         }
 
-        // Case 2: Fetch from Supabase based on domain
+        // Caso 2: se piden a Supabase según el dominio del negocio.
         if (!this.supabase) await this.initSupabase();
         try {
             const imagesPromise = this.supabase
@@ -101,7 +98,7 @@ class MenutechGallery extends HTMLElement {
                 .eq('domain', domain)
                 .order('created_at', { ascending: false });
 
-            // If we already have a type override, don't fetch it from DB
+            // Si el tipo ya viene fijado, no se consulta la base.
             const typePromise = attrType
                 ? Promise.resolve({ data: { gallery_type: attrType } })
                 : this.supabase
@@ -134,7 +131,7 @@ class MenutechGallery extends HTMLElement {
     async loadSwiper() {
         const loadCSS = () => new Promise((resolve) => {
             const cssUrl = 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css';
-            // Check global head first to avoid multiple injections
+            // Se revisa el head para no inyectar los estilos dos veces.
             if (document.querySelector(`link[href="${cssUrl}"]`)) return resolve();
             const link = document.createElement('link');
             link.rel = 'stylesheet';
@@ -173,7 +170,7 @@ class MenutechGallery extends HTMLElement {
         let ghost = document.createElement('div');
         ghost.className = 'gallery-item ghost';
 
-        // --- Drag and Drop Reordering ---
+        // Reacomodo de las imágenes con arrastre.
         items.forEach(item => {
             item.ondragstart = (e) => {
                 const isResizeHandle = e.target.closest('.resize-handle');
@@ -187,7 +184,7 @@ class MenutechGallery extends HTMLElement {
                 item.classList.add('is-dragging');
                 e.dataTransfer.effectAllowed = 'move';
 
-                // Ensure ghost matches dimensions of dragging item
+                // El clon que se arrastra toma el tamaño de la imagen original.
                 ghost.style.gridColumn = item.style.gridColumn;
                 ghost.style.gridRow = item.style.gridRow;
             };
@@ -218,7 +215,7 @@ class MenutechGallery extends HTMLElement {
                 if (distance < minDistance) {
                     minDistance = distance;
                     closestItem = item;
-                    // Check if mouse is more to the right or bottom of the center
+                    // Decide el lado donde se suelta según la posición del cursor.
                     insertAfter = e.clientX > centerX || e.clientY > centerY;
                 }
             });
@@ -250,7 +247,7 @@ class MenutechGallery extends HTMLElement {
             }
         };
 
-        // --- Fluid Resizing logic ---
+        // Cambio de tamaño de cada bloque con las esquinas.
         let startX, startY, startW, startH, startCol, startRow, activeItem = null, activeHandle = null;
         let resizeGhost = document.createElement('div');
         resizeGhost.className = 'gallery-item ghost resize-ghost';
@@ -304,7 +301,7 @@ class MenutechGallery extends HTMLElement {
                 newRowStart = startRow + deltaY;
             }
 
-            // Boundary constraints
+            // Límites para que el bloque no se salga de la cuadrícula.
             newW = Math.max(1, newW);
             newH = Math.max(1, newH);
             newColStart = Math.max(1, Math.min(maxCols, newColStart));
@@ -425,7 +422,7 @@ class MenutechGallery extends HTMLElement {
                         margin: 0 auto;
                     }
 
-                    /* Bento Grid Styles */
+                    /* Estilos de la cuadrícula tipo bento */
                     .gallery-bento {
                         display: grid;
                         grid-template-columns: repeat(6, 1fr);
@@ -465,7 +462,7 @@ class MenutechGallery extends HTMLElement {
                         z-index: 1;
                     }
 
-                    /* Bento Specific Admin States */
+                    /* Estados del editor para la vista bento */
                     .gallery-item.is-dragging { opacity: 0.5; transform: scale(0.95); z-index: 100; pointer-events: none; }
                     .gallery-item.is-resizing { transition: none; z-index: 101; }
                     .ghost { background: var(--orange, #ff9533) !important; opacity: 0.2 !important; border: 2px dashed var(--orange, #ff9533); }
@@ -480,7 +477,7 @@ class MenutechGallery extends HTMLElement {
                     }
                     .gallery-item:hover img { transform: scale(1.06); }
 
-                    /* Admin Styles */
+                    /* Estilos del modo administrador */
                     .admin-overlay {
                         position: absolute;
                         inset: 0;
@@ -520,7 +517,7 @@ class MenutechGallery extends HTMLElement {
 
                     .loader { text-align: center; padding: 60px; color: #ff9533; font-weight: 600; letter-spacing: 1px; }
 
-                    /* Resize Handles - Bento */
+                    /* Agarres para redimensionar en la vista bento */
                     .resize-handle {
                         position: absolute;
                         z-index: 20;
@@ -528,7 +525,7 @@ class MenutechGallery extends HTMLElement {
                     }
                     .gallery-item:hover .resize-handle { display: block; }
 
-                    /* Corners - Professional minimalist dots */
+                    /* Esquinas con puntos para el arrastre */
                     .handle-corner {
                         width: 12px; height: 12px;
                         background: #fff;
@@ -542,7 +539,7 @@ class MenutechGallery extends HTMLElement {
                     .handle-bl { bottom: -6px; left: -6px; cursor: nesw-resize; }
                     .handle-br { bottom: -6px; right: -6px; cursor: nwse-resize; }
 
-                    /* Side handles - Professional bars */
+                    /* Barras laterales para cambiar el alto */
                     .handle-side { background: transparent; transition: background 0.3s; }
                     .handle-side:hover { background: rgba(255,149,51,0.2); }
 
@@ -558,7 +555,7 @@ class MenutechGallery extends HTMLElement {
                         :host([admin-mode]) .gallery-bento { background-size: calc((100% + 10px) / 3) 110px; }
                     }
 
-                    /* Slider specific styles */
+                    /* Estilos propios del carrusel */
                     .swiper { width: 100%; max-width: 1200px; margin: 0 auto; padding: 50px 0; overflow: hidden; position: relative; }
                     .swiper-wrapper { display: flex; align-items: center; }
                     .swiper-slide {
@@ -721,15 +718,13 @@ class MenutechGallery extends HTMLElement {
     }
 }
 
-// Expose the class for potential manual interaction
+// La clase queda expuesta por si se necesita usar a mano.
 window.MenutechGallery = MenutechGallery;
 if (!customElements.get('menutech-gallery')) {
     customElements.define('menutech-gallery', MenutechGallery);
 }
 
-/**
- * Menutech Promotions Web Component Base Class
- */
+// Base de los componentes de promociones.
 class MenutechPromoBase extends HTMLElement {
     constructor(eventType) {
         super();
@@ -826,12 +821,12 @@ class MenutechPromoBase extends HTMLElement {
 
         let customLabel = this.getAttribute("custom-label") || promo.custom_label;
 
-        // Try to extract label from image_url fragment if not already provided
+        // La etiqueta se toma del fragmento de image_url si no viene aparte.
         if (!customLabel && promo.image_url && promo.image_url.includes('#l=')) {
             customLabel = decodeURIComponent(promo.image_url.split('#l=')[1].split('&')[0]);
         }
 
-        // Particle generation based on event type
+        // Las partículas cambian según el tipo de evento.
         let particles = "";
         if (this.eventType === 'christmas') {
             const snowImages = [
@@ -950,7 +945,7 @@ class MenutechPromoBase extends HTMLElement {
                     z-index: -1;
                 }
 
-                /* Particles */
+                /* Partículas */
                 .particle {
                     position: absolute; top: -50px; background-size: contain; background-repeat: no-repeat;
                     animation: fall linear infinite; will-change: transform; opacity: 0.8;
@@ -968,7 +963,7 @@ class MenutechPromoBase extends HTMLElement {
                     50% { opacity: var(--max-op, 0.8); transform: scale(var(--end-scale, 1.1)); }
                 }
 
-                /* Halloween Smoke */
+                /* Humo de Halloween */
                 .smoke-layer {
                     position: absolute; inset: 0; background: url("https://menutechdeveloper.github.io/libreria/smoke5.png") repeat;
                     background-size: cover; opacity: 0.15; filter: blur(4px); animation: moveSmoke 60s linear infinite;
@@ -1070,7 +1065,7 @@ class MenutechPromoBase extends HTMLElement {
                 this.shadowRoot.getElementById('cta-button').onclick = (e) => {
                     e.preventDefault();
                     this.shadowRoot.getElementById('promo-overlay').style.display = 'none';
-                    // Optional: add smooth scroll to menu if it exists
+                    // Si el menú existe, se baja hasta él con suavidad.
                     const menu = document.querySelector('menutech-platform-orders, menutech-gallery');
                     if (menu) menu.scrollIntoView({ behavior: 'smooth' });
                 };
@@ -1106,8 +1101,8 @@ customElements.define('menutech-independence', class extends MenutechPromoBase {
 customElements.define('menutech-thanksgiving', class extends MenutechPromoBase { constructor() { super('thanksgiving'); } });
 
 /**
- * Menutech Forms Web Component
- * Usage: <menutech-forms domain="yoursite.com"></menutech-forms>
+ * Formulario de Menutech como componente web.
+ * Se usa así: <menutech-forms domain="yoursite.com"></menutech-forms>
  */
 class MenutechForms extends HTMLElement {
     constructor() {
@@ -1367,8 +1362,8 @@ if (!customElements.get('menutech-forms')) {
 }
 
 /**
- * Menutech Platform Orders Web Component
- * Usage: <menutech-platform-orders domain="yoursite.com"></menutech-platform-orders>
+ * Pedidos de la plataforma como componente web.
+ * Se usa así: <menutech-platform-orders domain="yoursite.com"></menutech-platform-orders>
  */
 class MenutechPlatformOrders extends HTMLElement {
     static get observedAttributes() {
@@ -1394,7 +1389,7 @@ class MenutechPlatformOrders extends HTMLElement {
 
     async connectedCallback() {
         await this.initSupabase();
-        // Prefetch data immediately so it's ready when clicked
+        // Los datos se piden al inicio para que el popup abra listo.
         this.loadData();
         this.render();
         this.checkExistingOrder();
@@ -1425,7 +1420,7 @@ class MenutechPlatformOrders extends HTMLElement {
     async fetchMenuData(identifier, isSlug = false) {
         if (!this.supabase) await this.initSupabase();
         try {
-            // Priority 1: Query tragalero_menus
+            // Primero se busca en tragalero_menus.
             let query = this.supabase.from('tragalero_menus').select('*');
             if (isSlug) {
                 query = query.eq('slug', identifier);
@@ -1434,7 +1429,7 @@ class MenutechPlatformOrders extends HTMLElement {
             }
             let { data, error } = await query.maybeSingle();
 
-            // Fallback: Query menutech_menus
+            // Si no hay nada, se busca en menutech_menus.
             if (!data) {
                 let fallbackQuery = this.supabase.from('menutech_menus').select('*');
                 if (isSlug) {
@@ -1498,7 +1493,7 @@ class MenutechPlatformOrders extends HTMLElement {
     }
 
     renderPopupTrigger() {
-        // Initialize global Portal element in document.body
+        // Portal global donde se monta el popup.
         let portal = document.getElementById('menutech-popup-portal');
         if (!portal) {
             portal = document.createElement('div');
@@ -1552,7 +1547,7 @@ class MenutechPlatformOrders extends HTMLElement {
             </button>
         `;
 
-        // Render the actual popup overlay inside the popupRoot portal shadow root
+        // El popup vive dentro del portal para no chocar con los estilos del sitio.
         this.popupRoot.innerHTML = `
             <style>
                 .main-popup-overlay {
@@ -1646,14 +1641,14 @@ class MenutechPlatformOrders extends HTMLElement {
             if (isMobile) {
                 const domain = this.getAttribute('domain') || window.location.hostname.replace(/^www\./, '');
                 const slug = this.getAttribute('restaurant');
-                // Construct path to menu.html relative to menutechUI.js or absolute depending on use
+                // Ruta a menu.html, relativa al script o absoluta si está embebido.
                 let path = 'menu.html';
                 if (slug) {
                     path += `?n=${slug}`;
                 } else {
                     path += `?domain=${domain}`;
                 }
-                // Try absolute URL if we are embedded elsewhere
+                // Si el componente está en otro sitio se usa la URL absoluta.
                 const currentScript = document.querySelector('script[src*="menutechUI.js"]');
                 if (currentScript) {
                     const src = currentScript.getAttribute('src');
@@ -1662,7 +1657,7 @@ class MenutechPlatformOrders extends HTMLElement {
                         path = `${url.origin}/menu.html` + (slug ? `?n=${slug}` : `?domain=${domain}`);
                     }
                 }
-                // Open directly in a new tab for mobile
+                // En móvil el menú abre en otra pestaña.
                 window.open(path, '_blank');
             } else {
                 this.popupRoot.getElementById('main-menu-popup').style.display = 'flex';
@@ -1708,7 +1703,7 @@ class MenutechPlatformOrders extends HTMLElement {
             }
         }
 
-        // Fetch online payment configuration for restaurant
+        // Configuración de pagos en línea del restaurante.
         this.paymentConfig = null;
         if (this.menuData.user_id && this.supabase) {
             try {
@@ -1807,7 +1802,7 @@ class MenutechPlatformOrders extends HTMLElement {
 
                 .menu-content { padding: ${style === 'mode2' ? '0' : '20px'}; }
 
-                /* Mode 1 Tabs */
+                /* Pestañas del modo 1 */
                 .category-tabs {
                     position: sticky; top: 0; background: rgba(255,255,255,0.8);
                     backdrop-filter: blur(10px); z-index: 100; margin: -20px -20px 20px -20px;
@@ -1822,7 +1817,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 }
                 .tab.active { background: #ff9533; color: #fff; box-shadow: 0 4px 12px rgba(255,149,51,0.3); }
 
-                /* Category Section */
+                /* Sección de categorías */
                 .category-section { margin-bottom: 60px; scroll-margin-top: 80px; }
                 .category-header { margin-bottom: 20px; ${style === 'mode2' ? 'padding: 0 20px;' : ''} }
                 .category-header h2 {
@@ -1831,7 +1826,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 }
                 .category-header p { margin: 5px 0 0; color: #666; font-size: 0.95rem; }
 
-                /* Dish Grid - Mode 1 */
+                /* Cuadrícula de platillos del modo 1 */
                 .dish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
                 @media (max-width: 600px) { .dish-grid { grid-template-columns: 1fr; } }
 
@@ -1843,7 +1838,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 }
                 .dish-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.06); }
 
-                /* Mode 2 Styles */
+                /* Estilos del modo 2 */
                 .mode2-main-header {
                     display: flex; justify-content: space-between; align-items: center;
                     padding: 12px 20px; background: #fff; border-bottom: 1px solid #eee;
@@ -1889,7 +1884,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 .dish-image { width: 100px; height: 100px; border-radius: 18px; overflow: hidden; flex-shrink: 0; }
                 .dish-image img { width: 100%; height: 100%; object-fit: cover; }
 
-                /* Cart Button */
+                /* Botón del carrito */
                 .cart-btn {
                     position: fixed; bottom: 30px; right: 30px;
                     background: #ff9533; color: #fff; width: 60px; height: 60px;
@@ -1921,7 +1916,7 @@ class MenutechPlatformOrders extends HTMLElement {
                     margin: auto;
                 }
 
-                /* Cart Styles */
+                /* Estilos del carrito */
                 .cart-section { margin-bottom: 0; border-bottom: 1.5px solid #eee; }
                 .cart-section:last-child { border-bottom: none; }
                 .cart-section-header {
@@ -1934,7 +1929,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 .cart-section.active .cart-section-header svg { transform: rotate(180deg); }
                 .cart-section-header svg { transition: 0.3s; width: 18px; height: 18px; }
 
-                /* Cart PC Two-Column Layout */
+                /* Carrito en dos columnas para escritorio */
                 .cart-pc-container { display: flex; flex-direction: row; gap: 0; align-items: stretch; min-height: 500px; }
                 .cart-left-col { flex: 1; border-right: 1.5px solid #eee; padding: 0; }
                 .cart-right-col { width: 380px; background: #fcfcfc; padding: 0; display: flex; flex-direction: column; }
@@ -2051,7 +2046,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 }
                 .add-to-cart:hover { background: #f08a28; transform: translateY(-2px); }
 
-                /* Custom Modal */
+                /* Modal propio */
                 .modal-overlay {
                     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
                     backdrop-filter: blur(4px); z-index: 10000;
@@ -2187,7 +2182,7 @@ class MenutechPlatformOrders extends HTMLElement {
 
     initInteractivity() {
         const tabs = this.popupRoot.querySelectorAll('.tab');
-        // dishDetailOverlay refers to the detailed dish/checkout popup element (#popup)
+        // dishDetailOverlay apunta al popup de detalle y cobro (#popup).
         const dishDetailOverlay = this.popupRoot.getElementById('popup');
         const popupContent = this.popupRoot.getElementById('popup-content');
 
@@ -2201,7 +2196,7 @@ class MenutechPlatformOrders extends HTMLElement {
             };
         });
 
-        // Sticky scroll highlight
+        // Resalta la sección que se está viendo.
         const sections = this.popupRoot.querySelectorAll('.category-section');
         const container = this.popupRoot.querySelector('.menu-content');
 
@@ -2224,7 +2219,7 @@ class MenutechPlatformOrders extends HTMLElement {
             let current = '';
             sections.forEach(section => {
                 const rect = section.getBoundingClientRect();
-                // In both popup mode and full-page mode, check when section top is near the top of the viewing area
+                // En ambos modos se marca la sección cuando su borde superior llega arriba.
                 if (rect.top <= 150) {
                     current = section.getAttribute('id');
                 }
@@ -2285,7 +2280,7 @@ class MenutechPlatformOrders extends HTMLElement {
             this._dishObserver.disconnect();
         }
 
-        // MutationObserver to automatically hide/show #close-main-menu when detailed popup (#popup) is active
+        // Oculta el botón de cerrar menú mientras el popup de detalle está abierto.
         const closeMainMenuBtn = this.popupRoot.getElementById('close-main-menu');
         if (closeMainMenuBtn && dishDetailOverlay) {
             this._dishObserver = new MutationObserver(() => {
@@ -2318,7 +2313,7 @@ class MenutechPlatformOrders extends HTMLElement {
         const overlay = this.popupRoot.getElementById('popup');
         const popupContent = this.popupRoot.getElementById('popup-content');
 
-        // Reset maxWidth to default to prevent inheriting the checkout modal's 900px width on desktop
+        // Se reinicia el ancho para no heredar los 900px del cobro en escritorio.
         popupContent.style.maxWidth = '';
 
         if (window.innerWidth > 1024 && cardEl) {
@@ -2410,7 +2405,7 @@ class MenutechPlatformOrders extends HTMLElement {
             overlay.style.display = 'none';
         };
 
-        // Size selection logic
+        // Selección de tamaño.
         popupContent.querySelectorAll('.option-item[data-type="size"]').forEach(item => {
             item.onclick = () => {
                 popupContent.querySelectorAll('.option-item[data-type="size"]').forEach(i => i.classList.remove('active'));
@@ -2419,13 +2414,13 @@ class MenutechPlatformOrders extends HTMLElement {
             };
         });
 
-        // Quantity logic
+        // Cantidad del platillo.
         let qty = 1;
         const qtyEl = popupContent.querySelector('#dish-qty');
         popupContent.querySelector('#qty-plus').onclick = () => { qty++; qtyEl.textContent = qty; this.updatePopupTotal(dish, qty); };
         popupContent.querySelector('#qty-minus').onclick = () => { if(qty > 1) { qty--; qtyEl.textContent = qty; this.updatePopupTotal(dish, qty); } };
 
-        // Topping selection logic
+        // Selección de extras.
         popupContent.querySelectorAll('.option-group[data-group-id]').forEach(group => {
             const max = parseInt(group.getAttribute('data-max'));
             group.querySelectorAll('.option-item[data-type="topping"]').forEach(item => {
@@ -2453,13 +2448,13 @@ class MenutechPlatformOrders extends HTMLElement {
         const popupContent = this.popupRoot.getElementById('popup-content');
         let baseTotal = parseFloat(dish.price);
 
-        // Check if size is selected
+        // Se valida que haya un tamaño elegido.
         const selectedSize = popupContent.querySelector('.option-item[data-type="size"].active');
         if (selectedSize) {
             baseTotal = parseFloat(selectedSize.querySelector('.opt-price').textContent.replace('$', ''));
         }
 
-        // Add toppings
+        // Se suman los extras al pedido.
         popupContent.querySelectorAll('.option-item[data-type="topping"].active').forEach(item => {
             baseTotal += parseFloat(item.getAttribute('price') || item.getAttribute('data-price') || 0);
         });
@@ -2514,10 +2509,10 @@ class MenutechPlatformOrders extends HTMLElement {
         const overlay = this.popupRoot.getElementById('popup');
         const popupContent = this.popupRoot.getElementById('popup-content');
 
-        // Load saved values from localStorage
+        // Recupera lo que el cliente había escrito.
         const savedData = JSON.parse(localStorage.getItem('mt_customer_info') || '{}');
 
-        // Save current form values if they exist
+        // Guarda los datos del formulario cuando hay algo escrito.
         const currentVals = {
             name: popupContent.querySelector('#cust-name')?.value || savedData.name || '',
             phone: popupContent.querySelector('#cust-phone')?.value || savedData.phone || '',
@@ -2533,7 +2528,7 @@ class MenutechPlatformOrders extends HTMLElement {
         overlay.classList.remove('side-popup');
         popupContent.classList.remove('open-left', 'open-right');
 
-        // Set width for two-column layout on PC
+        // Ancho de dos columnas en escritorio.
         if (window.innerWidth > 1024) {
             popupContent.style.maxWidth = '900px';
         } else {
@@ -2714,7 +2709,7 @@ class MenutechPlatformOrders extends HTMLElement {
         overlay.style.display = 'flex';
         popupContent.querySelector('.close-popup').onclick = () => overlay.style.display = 'none';
 
-        // Restore values
+        // Devuelve los valores guardados.
         if (currentVals.name) popupContent.querySelector('#cust-name').value = currentVals.name;
         if (currentVals.phone) popupContent.querySelector('#cust-phone').value = currentVals.phone;
         if (popupContent.querySelector('#order-address')) popupContent.querySelector('#order-address').value = currentVals.address;
@@ -2722,7 +2717,7 @@ class MenutechPlatformOrders extends HTMLElement {
         if (popupContent.querySelector('#order-date')) popupContent.querySelector('#order-date').value = currentVals.date;
         if (popupContent.querySelector('#order-time')) popupContent.querySelector('#order-time').value = currentVals.time;
 
-        // Restore active states
+        // Devuelve el estado activo de los botones.
         if (currentVals.type === 'delivery') {
             popupContent.querySelectorAll('.type-option').forEach(o => o.classList.toggle('active', o.dataset.type === 'delivery'));
             const df = popupContent.querySelector('#delivery-fields');
@@ -2737,23 +2732,23 @@ class MenutechPlatformOrders extends HTMLElement {
             popupContent.querySelectorAll('.payment-option').forEach(o => o.classList.toggle('active', o.dataset.pay === 'transfer'));
         }
 
-        // Exclusive Accordion logic
+        // Acordeón: solo una sección abierta a la vez.
         popupContent.querySelectorAll('.cart-section-header').forEach(header => {
             header.onclick = () => {
                 const currentSection = header.parentElement;
                 const wasActive = currentSection.classList.contains('active');
 
-                // Close all sections
+                // Cierra todas las secciones.
                 popupContent.querySelectorAll('.cart-section').forEach(sec => sec.classList.remove('active'));
 
-                // Toggle current if it wasn't active
+                // Abre la sección tocada si estaba cerrada.
                 if (!wasActive) {
                     currentSection.classList.add('active');
                 }
             };
         });
 
-        // Type of Order toggles
+        // Tipo de pedido: a domicilio o para llevar.
         const typeOptions = popupContent.querySelectorAll('.type-option');
         const deliveryFields = popupContent.querySelector('#delivery-fields');
         typeOptions.forEach(opt => {
@@ -2764,7 +2759,7 @@ class MenutechPlatformOrders extends HTMLElement {
             };
         });
 
-        // Time selection toggles
+        // Horario del pedido.
         const timeOptions = popupContent.querySelectorAll('.time-option');
         const laterFields = popupContent.querySelector('#later-fields');
         timeOptions.forEach(opt => {
@@ -2775,7 +2770,7 @@ class MenutechPlatformOrders extends HTMLElement {
             };
         });
 
-        // Payment toggles
+        // Forma de pago.
         const payOptions = popupContent.querySelectorAll('.payment-option');
         payOptions.forEach(opt => {
             opt.onclick = () => {
@@ -2787,7 +2782,7 @@ class MenutechPlatformOrders extends HTMLElement {
         const sendBtn = popupContent.querySelector('#send-order-btn');
         if (sendBtn) sendBtn.onclick = () => this.sendOrder();
 
-        // Cart manipulation logic
+        // Altas, bajas y totales del carrito.
         popupContent.querySelectorAll('.cart-plus').forEach(btn => {
             btn.onclick = () => {
                 const index = parseInt(btn.dataset.index);
@@ -2851,7 +2846,7 @@ class MenutechPlatformOrders extends HTMLElement {
         const time = popupContent.querySelector('#order-time')?.value || '';
         const payment = popupContent.querySelector('.payment-option.active').dataset.pay;
 
-        // Save to localStorage
+        // El carrito se guarda para no perderlo.
         localStorage.setItem('mt_customer_info', JSON.stringify({ name, phone, address, reference }));
 
         const total = this.cart.reduce((sum, item) => sum + (item.total || item.price), 0);
@@ -2918,7 +2913,7 @@ class MenutechPlatformOrders extends HTMLElement {
                 localStorage.setItem('mt_last_order_id', String(data.id));
             }
 
-            // If online payment (Stripe / Mercado Pago) is selected, redirect to checkout
+            // Con pago en línea se manda a la pasarela.
             if ((payment === 'stripe' || payment === 'mercadopago') && data && data.id) {
                 try {
                     const currentUrl = window.location.href.split('#')[0];
@@ -3013,7 +3008,7 @@ class MenutechPlatformOrders extends HTMLElement {
 
         const orderIdStr = String(orderId);
 
-        // Open modal immediately with loading state
+        // El modal abre con el estado de carga.
         const overlay = this.popupRoot.getElementById('popup');
         const popupContent = this.popupRoot.getElementById('popup-content');
         overlay.style.display = 'flex';
@@ -3021,7 +3016,7 @@ class MenutechPlatformOrders extends HTMLElement {
         popupContent.style.maxWidth = '500px';
         popupContent.innerHTML = '<div style="padding: 100px; text-align: center; color: #ff9533; font-weight: 600;">Loading Tracking...</div>';
 
-        // Subscribe to real-time updates
+        // Se escucha el cambio de estado de la orden.
         if (this.trackingChannel) this.supabase.removeChannel(this.trackingChannel);
 
         this.trackingChannel = this.supabase.channel('tracking_' + orderIdStr.substring(0, 8))
@@ -3137,8 +3132,7 @@ class MenutechPlatformOrders extends HTMLElement {
         }
 
         if (status === 'delivered' || status === 'rejected') {
-             // We don't remove mt_last_order_id immediately so they can see the result,
-             // but maybe we should after they close.
+             // El último pedido se conserva para que el cliente vea el resultado.
         }
     }
 
@@ -3149,8 +3143,8 @@ if (!customElements.get('menutech-platform-orders')) {
 }
 
 /**
- * Menutech Footer Web Component
- * Usage: <menutech-footer domain="yoursite.com"></menutech-footer>
+ * Pie de página de Menutech como componente web.
+ * Se usa así: <menutech-footer domain="yoursite.com"></menutech-footer>
  */
 class MenutechFooter extends HTMLElement {
     constructor() {

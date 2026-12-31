@@ -1,7 +1,7 @@
--- SQL Setup for Tragalero Directory
--- This script recreates the schema and implements RLS policies for the new Supabase project.
+-- Directorio de Tragalero: esquema completo
+-- El script vuelve a crear el esquema y deja listas las políticas RLS del proyecto.
 
--- 1. Create the usuarios table (linking to Supabase Auth)
+-- 1. Tabla de usuarios, ligada a Supabase Auth
 CREATE TABLE IF NOT EXISTS public.usuarios (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
@@ -18,7 +18,7 @@ BEGIN
     END IF;
 END $$;
 
--- 2. Create the businesses table
+-- 2. Tabla de negocios
 CREATE TABLE IF NOT EXISTS public.businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS public.businesses (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3. Create the bento_grid table
+-- 3. Tabla de la cuadrícula bento
 CREATE TABLE IF NOT EXISTS public.bento_grid (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS public.bento_grid (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Create the digital_cards table
+-- 4. Tabla de tarjetas digitales
 CREATE TABLE IF NOT EXISTS public.digital_cards (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS public.digital_cards (
     UNIQUE(user_id)
 );
 
--- 5. Helper function for safe Admin check (prevents recursion)
+-- 5. Función de apoyo para revisar el rol de admin sin recursión
 CREATE OR REPLACE FUNCTION public.check_is_admin()
 RETURNS BOOLEAN AS $$
 BEGIN
@@ -88,13 +88,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- 6. Enable Row Level Security (RLS)
+-- 6. RLS activado en todas las tablas
 ALTER TABLE public.usuarios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.businesses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bento_grid ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.digital_cards ENABLE ROW LEVEL SECURITY;
 
--- 7. Secure RLS Policies
+-- 7. Políticas RLS de acceso
 DROP POLICY IF EXISTS "Public profile view" ON public.usuarios;
 CREATE POLICY "Public profile view" ON public.usuarios FOR SELECT USING (TRUE);
 
@@ -128,7 +128,7 @@ CREATE POLICY "Owner manage card" ON public.digital_cards FOR ALL USING (auth.ui
 DROP POLICY IF EXISTS "Admin full access card" ON public.digital_cards;
 CREATE POLICY "Admin full access card" ON public.digital_cards FOR ALL USING (public.check_is_admin());
 
--- 8. Trigger to automatically create a profile in usuarios on signup
+-- 8. Trigger que crea el perfil en usuarios al registrarse
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 DECLARE

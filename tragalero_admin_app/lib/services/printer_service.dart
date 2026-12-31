@@ -5,8 +5,9 @@ import '../models/order.dart';
 import '../models/printer.dart';
 import 'supabase_service.dart';
 
+// Envía tickets a la Epson TM-T20III por red local con comandos ESC/POS.
 class PrinterService {
-  /// ESC/POS Command Constants for Epson TM-T20III
+  // Comandos ESC/POS que entiende la impresora.
   static const List<int> escInit = [0x1B, 0x40];
   static const List<int> escAlignLeft = [0x1B, 0x61, 0x00];
   static const List<int> escAlignCenter = [0x1B, 0x61, 0x01];
@@ -15,9 +16,9 @@ class PrinterService {
   static const List<int> escBoldOff = [0x1B, 0x45, 0x00];
   static const List<int> escDoubleSize = [0x1D, 0x21, 0x11];
   static const List<int> escNormalSize = [0x1D, 0x21, 0x00];
-  static const List<int> escCutPaper = [0x1D, 0x56, 0x41, 0x03]; // ESC/POS Paper Cut
+  static const List<int> escCutPaper = [0x1D, 0x56, 0x41, 0x03];
 
-  /// Fetches saved printers from Supabase and SharedPreferences
+  // Busca las impresoras del usuario y recurre al almacenamiento local si no hay.
   static Future<List<PrinterModel>> fetchPrinters() async {
     final user = SupabaseService.currentUser;
     List<PrinterModel> printers = [];
@@ -33,10 +34,11 @@ class PrinterService {
             .map((p) => PrinterModel.fromMap(p))
             .toList();
       } catch (e) {
-        // Fallback to local
+        // Sin respuesta de Supabase, se usan las guardadas en el dispositivo.
       }
     }
 
+    // Copia local para seguir operando sin conexión.
     if (printers.isEmpty) {
       final prefs = await SharedPreferences.getInstance();
       final localJson = prefs.getString('local_printers');
@@ -49,7 +51,7 @@ class PrinterService {
     return printers;
   }
 
-  /// Saves a new printer to Supabase and SharedPreferences
+  // Guarda la impresora en Supabase y en el dispositivo.
   static Future<bool> addPrinter(PrinterModel printer) async {
     final user = SupabaseService.currentUser;
     bool savedRemote = false;
@@ -65,11 +67,11 @@ class PrinterService {
         });
         savedRemote = true;
       } catch (e) {
-        // Fallback
+        // Si la nube falla, la impresora queda solo en local.
       }
     }
 
-    // Save locally
+    // Respaldo local de la lista completa.
     final prefs = await SharedPreferences.getInstance();
     final List<PrinterModel> existing = await fetchPrinters();
     existing.add(printer);
@@ -78,12 +80,12 @@ class PrinterService {
     return savedRemote || true;
   }
 
-  /// Connects to Epson TM-T20III printer over Ethernet TCP/IP on port 9100
+  // Abre un socket con la impresora y manda un ticket de prueba.
   static Future<bool> testPrinterConnection(String ip, int port) async {
     try {
       final socket = await Socket.connect(ip, port, timeout: const Duration(seconds: 3));
 
-      // Send ESC/POS Init & Test text
+      // Ticket de prueba: inicializa, centra el texto y corta el papel.
       final List<int> bytes = [];
       bytes.addAll(escInit);
       bytes.addAll(escAlignCenter);
@@ -104,7 +106,7 @@ class PrinterService {
     }
   }
 
-  /// Prints an order ticket to the first available connected Epson TM-T20III printer
+  // Imprime el ticket en la primera impresora configurada.
   static Future<bool> printOrderTicket(OrderModel order) async {
     final printers = await fetchPrinters();
     if (printers.isEmpty) return false;
@@ -116,7 +118,7 @@ class PrinterService {
       final List<int> bytes = [];
       bytes.addAll(escInit);
 
-      // Header
+      // Encabezado del ticket.
       bytes.addAll(escAlignCenter);
       bytes.addAll(escDoubleSize);
       bytes.addAll(escBoldOn);
@@ -125,7 +127,7 @@ class PrinterService {
       bytes.addAll(latin1.encode('TICKET DE ORDEN\n'));
       bytes.addAll(latin1.encode('================================\n\n'));
 
-      // Order info
+      // Datos del cliente y tipo de entrega.
       bytes.addAll(escAlignLeft);
       bytes.addAll(latin1.encode('Orden #: #${order.id}\n'));
       bytes.addAll(latin1.encode('Cliente: ${order.customerName}\n'));
@@ -139,7 +141,7 @@ class PrinterService {
       bytes.addAll(latin1.encode('PRODUCTOS:\n'));
       bytes.addAll(escBoldOff);
 
-      // Items
+      // Productos con su nota de preparación.
       for (var item in order.items) {
         final line = '${item.quantity}x ${item.name}';
         final price = '\$${item.total.toStringAsFixed(2)}';
@@ -149,6 +151,7 @@ class PrinterService {
         }
       }
 
+      // Cierre con total, agradecimiento y corte de papel.
       bytes.addAll(latin1.encode('================================\n'));
       bytes.addAll(escAlignCenter);
       bytes.addAll(escDoubleSize);

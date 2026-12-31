@@ -96,7 +96,7 @@
             font-weight: 600;
         }
 
-        /* Modal Preview */
+        /* Vista previa en el modal */
         .preview-iframe-container {
             width: 100%;
             height: 60vh;
@@ -237,7 +237,7 @@
     <script src="./assets/js/supabase_logic.js"></script>
 
     <script>
-        // Auth Check
+        // Revisión de sesión
         const currentUser = getLoggedInUser();
         if (!currentUser) {
             window.location.href = './login.html';
@@ -251,12 +251,12 @@
         function openPreview(url, title) {
             modalTitle.textContent = 'Vista Previa: ' + title;
             previewIframe.src = url;
-            // Pass the template URL to the editor
+            // Pasa la URL de la plantilla al editor
             editButton.href = `./webBuilding.html?template=${url}`;
             previewModal.show();
         }
 
-        // Clean iframe src when modal hides
+        // Limpia el iframe al cerrar el modal
         document.getElementById('previewModal').addEventListener('hidden.bs.modal', function () {
             previewIframe.src = '';
         });

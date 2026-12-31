@@ -81,7 +81,7 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
 
-        /* Center Column: 3D Model & Speech Bubble */
+        /* Columna central: modelo 3D y globo de diálogo */
         .model-stage {
             flex: 1;
             position: relative;
@@ -150,7 +150,7 @@
             50% { transform: translateX(-50%) translateY(-8px); }
         }
 
-        /* Form & List Columns */
+        /* Columnas del formulario y la lista */
         .side-panel-left {
             width: 360px;
             min-width: 320px;
@@ -255,7 +255,7 @@
             transform: translateY(-2px);
         }
 
-        /* Responsive adjustments for mobile without vertical scroll */
+        /* Ajustes para móvil sin scroll vertical */
         @media (max-width: 991.98px) {
             .learn-container {
                 flex-direction: column;
@@ -622,7 +622,7 @@
                 const { error } = await sb.from('tragalero_knowledge').insert(payload);
                 if (error) throw error;
 
-                // Animate speech bubble confirmation
+                // Animación del globo al confirmar
                 const bubble = document.getElementById('thoughtBubble');
                 bubble.textContent = `¡Aprendí "${title}"! 🧠✨`;
                 setTimeout(() => {

@@ -51,21 +51,21 @@
   --section-padding: 60px;
 
   /**
-   * shadow
+   * sombra
    */
 
   --shadow-1: 0 1px 4px hsla(0, 0%, 0%, 0.2);
   --shadow-2: 0 1px 2px hsla(0, 0%, 0%, 0.2);
 
   /**
-   * transition
+   * transición
    */
 
   --transition-1: 0.25s ease;
   --transition-2: 0.5s ease;
 
   /**
-   * clip path
+   * recorte de forma
    */
 
   --clip-path-1: polygon(0 40%, 100% 0%, 100% 100%, 0 100%);
@@ -1293,13 +1293,13 @@ textarea.input-field {
 \*-----------------------------------*/
 
 /**
- * responsive for larger than 480px screen
+ * Adaptable a pantallas de más de 480 px
  */
 
 @media (min-width: 480px) {
 
   /**
-   * HEADER
+   * ENCABEZADO
    */
 
   .header-btn-group .btn {
@@ -1314,13 +1314,13 @@ textarea.input-field {
 
 
 /**
- * responsive for larger than 550px screen
+ * Adaptable a pantallas de más de 550 px
  */
 
 @media (min-width: 550px) {
 
   /**
-   * REUSED STYLE
+   * ESTILOS REUTILIZADOS
    */
 
   .container {
@@ -1334,7 +1334,7 @@ textarea.input-field {
 
 
   /**
-   * HERO
+   * PORTADA
    */
 
   .hero-title { --fs-1: 4.2rem; }
@@ -1354,13 +1354,13 @@ textarea.input-field {
 
 
 /**
- * responsive for larger than 768px screen
+ * Adaptable a pantallas de más de 768 px
  */
 
 @media (min-width: 768px) {
 
   /**
-   * REUSED STYLE
+   * ESTILOS REUTILIZADOS
    */
 
   .container { max-width: 720px; }
@@ -1368,7 +1368,7 @@ textarea.input-field {
 
 
   /**
-   * HERO
+   * PORTADA
    */
 
   .hero {
@@ -1413,7 +1413,7 @@ textarea.input-field {
 
 
   /**
-   * ABOUT
+   * INFORMACIÓN
    */
 
   .about .container {
@@ -1433,7 +1433,7 @@ textarea.input-field {
 
 
   /**
-   * FOOD MENU
+   * MENÚ
    */
 
   .food-menu-list { grid-template-columns: 1fr 1fr; }
@@ -1445,7 +1445,7 @@ textarea.input-field {
 
 
   /**
-   * CTA
+   * LLAMADO A LA ACCIÓN
    */
 
   .cta .container {
@@ -1518,19 +1518,19 @@ textarea.input-field {
 
 
 /**
- * responsive for larger than 992px screen
+ * Adaptable a pantallas de más de 992 px
  */
 
 @media (min-width: 992px) {
 
   /**
-   * CUSTOM PROPERTY
+   * PROPIEDADES
    */
 
   :root {
 
     /**
-     * spacing
+     * espaciados
      */
 
     --section-padding: 120px;
@@ -1540,7 +1540,7 @@ textarea.input-field {
 
 
   /**
-   * REUSED STYLE
+   * ESTILOS REUTILIZADOS
    */
 
   .container { max-width: 960px; }
@@ -1552,7 +1552,7 @@ textarea.input-field {
 
 
   /**
-   * HEADER
+   * ENCABEZADO
    */
 
   .nav-toggle-btn { display: none; }
@@ -1582,7 +1582,7 @@ textarea.input-field {
 
 
   /**
-   * HERO
+   * PORTADA
    */
 
   .hero {
@@ -1612,7 +1612,7 @@ textarea.input-field {
 
 
   /**
-   * FOOD MENU
+   * MENÚ
    */
 
   .food-menu-list { grid-template-columns: repeat(3, 1fr); }
@@ -1622,7 +1622,7 @@ textarea.input-field {
 
 
   /**
-   * CTA
+   * LLAMADO A LA ACCIÓN
    */
 
   .cta-img { transform: scale(1.4) translate(20px, 40px); }
@@ -1648,7 +1648,7 @@ textarea.input-field {
 
 
   /**
-   * TESTIMONIALS
+   * TESTIMONIOS
    */
 
   .testi-list { padding-block-end: 0; }
@@ -1676,7 +1676,7 @@ textarea.input-field {
 
 
   /**
-   * BACK TO TOP
+   * VOLVER ARRIBA
    */
 
   .back-top-btn {
@@ -1691,13 +1691,13 @@ textarea.input-field {
 
 
 /**
- * responsive for larger than 1200px screen
+ * Adaptable a pantallas de más de 1200 px
  */
 
 @media (min-width: 1200px) {
 
   /**
-   * REUSED STYLE
+   * ESTILOS REUTILIZADOS
    */
 
   .container { max-width: 1200px; }
@@ -1705,7 +1705,7 @@ textarea.input-field {
 
 
   /**
-   * HERO
+   * PORTADA
    */
 
   .hero { min-height: 770px; }
@@ -1713,7 +1713,7 @@ textarea.input-field {
 
 
   /**
-   * PROMO
+   * PROMOCIÓN
    */
   
   .promo .promo-item { min-width: calc(25% - 7.5px); }
@@ -1721,7 +1721,7 @@ textarea.input-field {
 
 
   /**
-   * ABOUT
+   * INFORMACIÓN
    */
 
   .about .container { gap: 60px; }
@@ -1729,7 +1729,7 @@ textarea.input-field {
 
 
   /**
-   * CTA
+   * LLAMADO A LA ACCIÓN
    */
 
   .cta { --section-padding: 60px; }
@@ -2971,7 +2971,7 @@ textarea.input-field {
 
 
 /**
- * navbar toggle
+ * Menú de navegación
  */
 
 const navbar = document.querySelector("[data-navbar]");
@@ -2993,7 +2993,7 @@ for (let i = 0; i < navbarLinks.length; i++) {
 
 
 /**
- * header sticky & back to top
+ * Cabecera fija y botón de subir
  */
 
 const header = document.querySelector("[data-header]");
@@ -3012,7 +3012,7 @@ window.addEventListener("scroll", function () {
 
 
 /**
- * search box toggle
+ * Abrir y cerrar el buscador
  */
 
 const searchBtn = document.querySelector("[data-search-btn]");
@@ -3032,7 +3032,7 @@ for (let i = 0; i < searchBoxElems.length; i++) {
 
 
 /**
- * move cycle on scroll
+ * Ciclo que se mueve con el scroll
  */
 
 const deliveryBoy = document.querySelector("[data-delivery-boy]");

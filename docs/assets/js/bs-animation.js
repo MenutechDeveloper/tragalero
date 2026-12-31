@@ -1,9 +1,11 @@
 $(document).ready(function(){
+	// AOS anima la entrada y las clases data-bs-hover-animate responden al cursor.
 	AOS.init({ disable: 'mobile' });
 	$('[data-bs-hover-animate]')
 		.mouseenter( function(){ var elem = $(this); elem.addClass('animated ' + elem.attr('data-bs-hover-animate')) })
 		.mouseleave( function(){ var elem = $(this); elem.removeClass('animated ' + elem.attr('data-bs-hover-animate')) });
 
+        // Parallax del fondo, solo en escritorio.
 (function(){
 
 	if(!('requestAnimationFrame' in window)) return;
@@ -83,8 +85,10 @@ $(document).ready(function(){
 	}
 
 })();
+// Los tres bloques siguientes ajustan el precio del paquete elegido.
 document.getElementById("dpcb").onclick = function() {dpcFunc();};
 
+// Precio del paquete deluxe según la opción del selector.
 function dpcFunc() {
 	if(document.getElementById("dpc").value === "deluxemt1") {
 		document.getElementById("deluxp").innerHTML  = "$ 319.00";
@@ -99,6 +103,7 @@ function dpcFunc() {
 }
 document.getElementById("ppcb").onclick = function() {ppcFunc();};
 
+// Precio del paquete premium según la opción del selector.
 function ppcFunc() {
 	if(document.getElementById("ppc").value === "premiummt1") {
 		document.getElementById("premiump").innerHTML  = "$ 189.00";
@@ -113,6 +118,7 @@ function ppcFunc() {
 }
 document.getElementById("spcb").onclick = function() {spcFunc();};
 
+// Precio del paquete starter según la opción del selector.
 function spcFunc() {
 	if(document.getElementById("spc").value === "startermt1") {
 		document.getElementById("startetp").innerHTML  = "$ 109.00";

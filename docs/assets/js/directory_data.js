@@ -56,15 +56,15 @@ const directoryData = [
     }
 ];
 
-// Helper to normalize strings for search (removes accents and special chars)
+// Normaliza texto para buscar: sin acentos ni caracteres especiales.
 function slugify(text) {
     if (!text) return "";
     return text.toString().toLowerCase()
-        .normalize("NFD")               // Decompose accents
-        .replace(/[\u0300-\u036f]/g, "") // Remove accent marks
-        .replace(/\s+/g, '-')           // Replace spaces with -
-        .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
-        .replace(/\-\-+/g, '-')         // Replace multiple - with single -
-        .replace(/^-+/, '')             // Trim - from start of text
-        .replace(/-+$/, '');            // Trim - from end of text
+        .normalize("NFD")               // Separa los acentos de la letra
+        .replace(/[\u0300-\u036f]/g, "") // Quita las marcas de acento
+        .replace(/\s+/g, '-')           // Cambia los espacios por guiones
+        .replace(/[^\w\-]+/g, '')       // Descarta caracteres no válidos
+        .replace(/\-\-+/g, '-')         // Deja un solo guion cuando hay varios
+        .replace(/^-+/, '')             // Quita los guiones del inicio
+        .replace(/-+$/, '');            // Quita los guiones del final
 }

@@ -226,9 +226,8 @@
         }
 
         /**
-         * setupRealtime: Subscribes to profile updates to notify the admin when a CS user
-         * marks an account as 'Complete'. Triggers a toast and re-renders the list to
-         * start the pulsing yellow border glow on the new account.
+         * Avisa al admin cuando un usuario marca su cuenta como completa:
+         * lanza el aviso y vuelve a pintar la lista para que la cuenta nueva destaque.
          */
         function setupRealtime() {
             sb.channel('public:profiles')
@@ -297,9 +296,8 @@
         }
 
         /**
-         * markAsSeen: Called when an admin clicks a glowing account card.
-         * Adds the ID to localStorage to ensure the 'glow-new' class is not reapplied
-         * on future renders, fulfilling the requirement that it stops glowing once seen.
+         * Se llama al abrir una cuenta que brillaba. Guarda su id en localStorage
+         * para que el brillo no vuelva a aparecer en las siguientes cargas.
          */
         window.markAsSeen = (id, element) => {
             if (!element.classList.contains('glow-new')) return;

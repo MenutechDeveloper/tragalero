@@ -1,14 +1,14 @@
 -- ==========================================================
 -- SQL PARA CREAR ADMIN Y REPARAR ERROR DE ESQUEMA (RLS)
 -- ==========================================================
--- Copia y pega esto en el SQL Editor de Supabase.
+-- Este script se ejecuta completo en el SQL Editor de Supabase.
 
 -- 1. Asegurar que pgcrypto esté disponible para las contraseñas
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- 2. REPARAR RECURSIVIDAD EN RLS (El error de "querying schema")
--- Creamos una función con SECURITY DEFINER para chequear si es admin
--- Esto evita que la política entre en un bucle infinito al consultarse a sí misma.
+-- 2. REPARAR LA RECURSIVIDAD EN RLS (el error de "querying schema")
+-- La función usa SECURITY DEFINER para revisar si el usuario es admin, así la
+-- política no entra en bucle al consultarse a sí misma.
 CREATE OR REPLACE FUNCTION public.check_is_admin()
 RETURNS BOOLEAN AS $f$
 BEGIN
@@ -19,7 +19,7 @@ BEGIN
 END;
 $f$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- Actualizamos las políticas para usar la función segura
+-- Las políticas se reescriben para usar esa función.
 DROP POLICY IF EXISTS "Admins have full access to usuarios" ON public.usuarios;
 CREATE POLICY "Admins have full access to usuarios" ON public.usuarios
 FOR ALL USING (public.check_is_admin());
@@ -120,7 +120,6 @@ END $$;
 
 -- ==========================================================
 -- IMPORTANTE:
--- Si el error "Database error querying schema" persiste:
--- 1. Ve a "Settings" -> "API" en tu panel de Supabase.
--- 2. Haz clic en el botón "Reload PostgREST schema".
+-- Si el error "Database error querying schema" sigue apareciendo, el esquema se
+-- recarga desde "Settings" -> "API" con el botón "Reload PostgREST schema".
 -- ==========================================================

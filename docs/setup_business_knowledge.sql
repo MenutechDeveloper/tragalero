@@ -3,12 +3,10 @@
 -- ==========================================================
 
 /*
-INSTRUCCIONES:
-1. Copia y pega este script en tu panel de Supabase -> SQL Editor.
-2. Haz clic en 'Run' para ejecutarlo.
-3. Esto creará la tabla 'tragalero_knowledge' para almacenar todo tipo de datos
-   (Google Sheets, Documentos TXT/CSV/MD, Páginas Web, Manuales de Empresa y Texto Libre)
-   que la IA utilizará para aprender sobre el negocio.
+El script se pega completo en Supabase -> SQL Editor y se ejecuta con 'Run'.
+Crea la tabla 'tragalero_knowledge', donde se guardan los datos con los que la IA
+aprende del negocio: Google Sheets, archivos TXT/CSV/MD, páginas web, manuales
+internos y texto libre.
 */
 
 CREATE TABLE IF NOT EXISTS public.tragalero_knowledge (

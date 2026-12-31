@@ -112,7 +112,7 @@
             transform: scale(1.1);
         }
 
-        /* Sidebar Container */
+        /* Contenedor de la barra lateral */
         .sidebar-container {
             position: fixed; left: 0; top: 120px; z-index: 6000; pointer-events: none; display: flex; align-items: flex-start;
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -390,7 +390,7 @@
         async function loadTasks() {
             let query = sb.from('tragalero_tasks').select('*').order('created_at', { ascending: false });
 
-            // If normal owner user, filter to their own tasks
+            // Un dueño solo ve sus propias tareas
             const role = (currentUser?.role || '').toUpperCase();
             if (!['ADMIN', 'DEVELOPER', 'CS', 'VENTAS'].includes(role)) {
                 query = query.eq('user_id', currentUser.id);

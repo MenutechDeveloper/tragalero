@@ -143,7 +143,7 @@
         @keyframes toastSlideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes toastFadeOut { from { opacity: 1; } to { opacity: 0; } }
 
-        /* Premium Promo Modal Styles */
+        /* Estilos del modal de promociones */
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 24px; opacity: 0; transition: opacity 0.3s; }
         .modal-overlay.active { display: flex; opacity: 1; }
 
@@ -338,7 +338,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                // initTheme(); // Handled by theme.js
+                // initTheme(); // El tema lo aplica theme.js
                 initEvents();
                 checkSession();
             } catch(e) { console.error("Init error:", e); }
@@ -573,7 +573,7 @@ ${tags || '<!-- No active promotions selected -->'} `;
                 const { data: profile } = await sb.from('usuarios').select('gallery_type').eq('id', activeOwnerId).maybeSingle();
                 currentGalleryType = (profile && profile.gallery_type) ? profile.gallery_type : 'grid';
 
-                // Update active state in UI segment buttons
+                // Marca el botón activo del segmento
                 document.querySelectorAll('.segment-btn').forEach(b => {
                     b.classList.toggle('active', b.getAttribute('data-value') === currentGalleryType);
                 });
@@ -602,7 +602,7 @@ ${tags || '<!-- No active promotions selected -->'} `;
 
             const imagesList = localGallery.map(it => it.image_url).join(',');
 
-            // We use the custom element for the preview
+            // La vista previa usa el componente propio
             let galleryHtml = `<tragalero-gallery id="main-gallery" admin-mode type="${currentGalleryType}" domain="${activeDomain || ''}" images-list="${imagesList}"></tragalero-gallery>`;
 
             container.innerHTML = galleryHtml;

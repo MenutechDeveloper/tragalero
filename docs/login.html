@@ -143,7 +143,7 @@
         const title = document.getElementById('cardTitle');
         const msg = document.getElementById('authMessage');
 
-        // Check if user is already logged in and redirect to admin
+        // Si ya hay sesión, se manda al panel
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const user = await getLoggedInUser();
@@ -170,7 +170,7 @@
             msg.classList.remove('d-none');
         }
 
-        // Login Logic
+        // Inicio de sesión
         forms.login.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('loginEmail').value;
@@ -186,7 +186,7 @@
                 if (error) throw error;
 
                 if (data.user) {
-                    // Check if profile exists and is active
+                    // Revisa que el perfil exista y esté activo
                     const { data: profile, error: profileError } = await supabaseClient
                         .from('usuarios')
                         .select('*')
@@ -209,7 +209,7 @@
             }
         });
 
-        // Register Logic
+        // Registro de cuenta
         forms.register.addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('regUsername').value;

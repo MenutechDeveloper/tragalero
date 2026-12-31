@@ -3,11 +3,9 @@
 -- ==========================================================
 
 /*
-INSTRUCCIONES:
-1. Copia y pega este script en tu panel de Supabase -> SQL Editor.
-2. Haz clic en 'Run' para ejecutarlo.
-3. Esto creará la tabla 'tragalero_tasks' para almacenar solicitudes del Chatbot
-   (ej. publicaciones de Facebook, cambios de diseño, solicitudes CS).
+El script se pega completo en Supabase -> SQL Editor y se ejecuta con 'Run'.
+Crea la tabla 'tragalero_tasks', que guarda las solicitudes hechas desde el chatbot:
+publicaciones de Facebook, cambios de diseño o peticiones de atención a clientes.
 */
 
 CREATE TABLE IF NOT EXISTS public.tragalero_tasks (

@@ -279,7 +279,7 @@
             const totalBadge = document.getElementById('totalReminders');
 
             try {
-                // Fetch leads with status 'Agendados' and scheduled_date >= today
+                // Trae los leads agendados de hoy en adelante
                 const today = new Date().toISOString();
                 const { data: leads, error } = await supabaseClient
                     .from('leads')

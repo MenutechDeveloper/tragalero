@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/printer.dart';
 import '../services/printer_service.dart';
 
+// Alta y prueba de impresoras Ethernet del negocio.
 class PrintersScreen extends StatefulWidget {
   const PrintersScreen({super.key});
 
@@ -34,6 +35,7 @@ class _PrintersScreenState extends State<PrintersScreen> {
     super.dispose();
   }
 
+  // Lee las impresoras guardadas.
   Future<void> _loadPrinters() async {
     setState(() => _isLoading = true);
     final fetched = await PrinterService.fetchPrinters();
@@ -43,10 +45,12 @@ class _PrintersScreenState extends State<PrintersScreen> {
     });
   }
 
+  // Valida el formulario, prueba la conexión y guarda la impresora.
   Future<void> _handleTestAndSavePrinter() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
+      // Aviso al usuario mientras se prueba el socket.
       _isTesting = true;
       _statusMessage = 'Probando conexión TCP/IP con Epson TM-T20III...';
     });
@@ -57,6 +61,7 @@ class _PrintersScreenState extends State<PrintersScreen> {
 
     final connected = await PrinterService.testPrinterConnection(ip, port);
 
+    // La impresora responde: se guarda y se limpian los campos.
     if (connected) {
       final newPrinter = PrinterModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -111,6 +116,7 @@ class _PrintersScreenState extends State<PrintersScreen> {
     );
   }
 
+  // Formulario con nombre, IP y puerto de la impresora.
   Widget _buildSetupTab() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -195,6 +201,7 @@ class _PrintersScreenState extends State<PrintersScreen> {
                 label: Text(_isTesting ? 'PROBANDO CONEXIÓN...' : 'CONECTAR Y PROBAR IMPRESORA'),
               ),
             ),
+            // Resultado de la última prueba de conexión.
             if (_statusMessage != null) ...[
               const SizedBox(height: 20),
               Container(
@@ -221,6 +228,7 @@ class _PrintersScreenState extends State<PrintersScreen> {
     );
   }
 
+  // Listado de impresoras ya guardadas.
   Widget _buildPrintersListTab() {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFFFF9533)));

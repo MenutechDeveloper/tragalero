@@ -89,13 +89,13 @@
         .btn-extract:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255,149,51,0.4); }
         .btn-extract:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-        /* Progress section */
+        /* Sección de progreso */
         #progress-card { display: none; margin-top: 24px; background: var(--input); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
         .progress-bar-container { width: 100%; height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; margin-top: 12px; }
         .progress-bar { height: 100%; width: 0%; background: var(--orange); transition: width 0.4s ease; border-radius: 10px; }
         .progress-status { font-size: 0.85rem; font-weight: 700; color: var(--orange); display: flex; align-items: center; justify-content: space-between; }
 
-        /* Results section */
+        /* Sección de resultados */
         #results-wrapper { display: none; }
 
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
@@ -150,7 +150,7 @@
         .dish-meta-item { display: flex; gap: 6px; flex-wrap: wrap; }
         .meta-tag { background: var(--card); border: 1px solid var(--border); padding: 2px 8px; border-radius: 8px; color: var(--text-dim); font-size: 0.7rem; font-weight: 600; }
 
-        /* Toast Notifications */
+        /* Avisos flotantes */
         #toast-container { position: fixed; top: 24px; right: 24px; z-index: 10000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
         .toast { min-width: 300px; max-width: 460px; padding: 16px 20px; border-radius: 20px; background: #1c1f26; border: 1px solid var(--border); color: #fff; font-size: 0.85rem; font-weight: 500; box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 12px; pointer-events: auto; animation: toastSlideIn 0.4s ease; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
         .toast.success { border-left: 5px solid var(--success); }
@@ -260,7 +260,7 @@
     <script type="module">
         import { supabase as sb } from './supabase.js';
 
-        // State Data
+        // Datos de estado
         window.extractedData = {
             restaurant: {
                 name: "",
@@ -349,7 +349,7 @@
             updateProgress(10, "Analizando URL y preparando conexión...");
 
             try {
-                // Check if target URL is a digital ordering menu with restaurant_uid or ruid parameter
+                // Revisa si la URL es un menú digital con restaurant_uid o ruid
                 const urlObj = new URL(targetUrl);
                 const ruid = urlObj.searchParams.get('restaurant_uid') || urlObj.searchParams.get('ruid');
 
@@ -387,7 +387,7 @@
             }
         };
 
-        // Helper to fetch with timeout
+        // Petición con tiempo límite
         async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -402,7 +402,7 @@
             }
         }
 
-        // Attempt direct fetch first, then CORS proxy service cascade
+        // Primero se intenta directo y luego por proxys CORS
         async function fetchHtmlWithProxies(targetUrl) {
             const proxies = [
                 {
@@ -481,7 +481,7 @@
             throw new Error(`No se pudo acceder a la URL (${targetUrl}). Detalles de los intentos:\n` + errors.map(e => `• ${e}`).join('\n'));
         }
 
-        // --- Fetch & Parse Digital Ordering API ---
+        // LECTURA DE LA API DE PEDIDOS DIGITALES
         async function fetchAndParseDigitalMenuApi(ruid, sourceUrl) {
             const apiEndpoints = [
                 `https://www.menu-technology.com/api/restaurant/${ruid}`,
@@ -514,7 +514,7 @@
                 websiteUrl: sourceUrl
             };
 
-            // Format opening hours if available
+            // Da formato al horario cuando existe
             if (Array.isArray(data.opening_hours) && data.opening_hours.length > 0) {
                 const daysMap = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
                 const hoursList = data.opening_hours.map(oh => {
@@ -567,7 +567,7 @@
                 });
             });
 
-            // Add widget pictures if available
+            // Se agregan las fotos del menú cuando existen.
             if (data.pictures) {
                 Object.values(data.pictures).forEach(pic => {
                     if (pic && pic.filename) imageSet.add(`${cdnBase}${pic.filename}`);
@@ -610,7 +610,7 @@
             const categoryMap = new Map(); // Category Name -> Array of Dishes
             const imageSet = new Set();
 
-            // 1. Check for JSON-LD Scripts
+            // Primero se buscan datos JSON-LD
             const jsonLdScripts = doc.querySelectorAll('script[type="application/ld+json"]');
             jsonLdScripts.forEach(script => {
                 try {
@@ -619,10 +619,10 @@
                 } catch (e) {}
             });
 
-            // 2. Check for window.MENU_TECH_STATE or Menutech custom tags
+            // Luego el estado de Menutech o sus etiquetas propias
             processMenutechState(htmlContent, doc, restaurant, categoryMap, imageSet);
 
-            // 3. Check for __NEXT_DATA__ or inline JSON state (DoorDash, Toast, UberEats, etc)
+            // Después los datos incrustados de React o de otras plataformas
             const nextDataScript = doc.querySelector('script#__NEXT_DATA__');
             if (nextDataScript) {
                 try {
@@ -631,7 +631,7 @@
                 } catch (e) {}
             }
 
-            // 3. Fallback to Meta Tags (OpenGraph, Microdata) for Restaurant Info if missing
+            // Si falta información, se toman las meta etiquetas
             if (!restaurant.name) {
                 const ogTitle = doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent;
                 if (ogTitle) restaurant.name = ogTitle.split('|')[0].split('-')[0].trim();
@@ -663,12 +663,12 @@
                 if (hoursEl) restaurant.hours = hoursEl.textContent.replace(/\s+/g, ' ').trim();
             }
 
-            // 4. DOM Heuristic Parsing if categories/dishes are empty or partial
+            // Al final se lee el DOM cuando faltan categorías o platillos
             if (categoryMap.size === 0) {
                 processDomHeuristics(doc, categoryMap, imageSet, sourceUrl);
             }
 
-            // Convert categoryMap to structured categories array
+            // Convierte el mapa en una lista de categorías
             const categories = [];
             categoryMap.forEach((dishes, catName) => {
                 if (dishes && dishes.length > 0) {
@@ -683,9 +683,9 @@
             window.extractedData.allImages = Array.from(imageSet);
         }
 
-        // --- Menutech State Processor ---
+        // LECTURA DEL ESTADO DE MENUTECH
         function processMenutechState(htmlContent, doc, restaurant, categoryMap, imageSet) {
-            // Check for window.MENU_TECH_STATE script
+            // Busca el script de estado de Menutech
             const stateMatch = htmlContent.match(/window\.MENU_TECH_STATE\s*=\s*(\{[\s\S]*?\});/);
             if (stateMatch) {
                 try {
@@ -708,7 +708,7 @@
                 } catch (e) {}
             }
 
-            // Check for custom elements like <menutech-orders> or <menutech-reservations>
+            // Busca los componentes de pedidos y reservas
             const ordersTag = doc.querySelector('menutech-orders, menutech-platform-orders');
             if (ordersTag) {
                 const title = ordersTag.getAttribute('restaurant-name') || ordersTag.getAttribute('title');
@@ -716,7 +716,7 @@
             }
         }
 
-        // --- JSON-LD Processor ---
+        // LECTURA DE DATOS JSON-LD
         function processJsonLd(data, restaurant, categoryMap, imageSet) {
             if (!data) return;
 
@@ -794,7 +794,7 @@
             return dish;
         }
 
-        // --- NextData / React State Processor ---
+        // LECTURA DE DATOS DE REACT
         function processNextData(nextData, restaurant, categoryMap, imageSet) {
             const findDeepKeys = (obj, targetKey, matches = []) => {
                 if (!obj || typeof obj !== 'object') return matches;
@@ -841,9 +841,9 @@
             });
         }
 
-        // --- DOM Heuristics Parsing ---
+        // LECTURA DEL DOM
         function processDomHeuristics(doc, categoryMap, imageSet, sourceUrl) {
-            // Extract all image sources from doc into imageSet
+            // Junta todas las imágenes del documento
             const allImgs = doc.querySelectorAll('img');
             allImgs.forEach(img => {
                 let src = img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || '';
@@ -857,7 +857,7 @@
                 }
             });
 
-            // Find potential category headings (h2, h3, h4, or sections)
+            // Busca los encabezados que pueden ser categorías
             const headings = doc.querySelectorAll('h2, h3, h4, .menu-category-title, .category-header, [class*="category"]');
 
             if (headings.length > 0) {
@@ -865,7 +865,7 @@
                     const catName = heading.textContent.trim();
                     if (!catName || catName.length > 60) return;
 
-                    // Search parent or next sibling for items
+                    // Busca los platillos alrededor del encabezado
                     const parentSection = heading.closest('section, div, article') || heading.parentElement;
                     if (!parentSection) return;
 
@@ -885,7 +885,7 @@
                         if (priceEl) {
                             priceText = priceEl.textContent.trim();
                         } else {
-                            // Regex search for price format in item text
+                            // Busca el precio con una expresión regular
                             const priceMatch = itemEl.textContent.match(/\$\s?\d+(\.\d{2})?/);
                             if (priceMatch) priceText = priceMatch[0];
                         }
@@ -917,7 +917,7 @@
                 });
             }
 
-            // Fallback: search all elements with prices
+            // Si no hay resultados, se buscan todos los precios
             if (categoryMap.size === 0) {
                 const allElements = doc.querySelectorAll('div, li, article');
                 allElements.forEach(el => {
@@ -953,13 +953,13 @@
                 categoryMap.set(cleanCat, []);
             }
             const list = categoryMap.get(cleanCat);
-            // Avoid duplicate dish names inside same category
+            // Evita platillos repetidos en la misma categoría
             if (!list.some(d => d.name.toLowerCase() === dish.name.toLowerCase())) {
                 list.push(dish);
             }
         }
 
-        // --- Render Results UI ---
+        // PINTADO DE RESULTADOS
         function renderResults() {
             const wrapper = document.getElementById('results-wrapper');
             const infoDisplay = document.getElementById('restaurant-info-display');
@@ -1029,7 +1029,7 @@
             wrapper.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // --- Multi-Format Export Handlers ---
+        // EXPORTACIÓN EN VARIOS FORMATOS
 
         window.exportTXT = () => {
             const data = window.extractedData;
@@ -1179,7 +1179,7 @@
                     const imgUrl = images[i];
                     let fetchedBlob = null;
 
-                    // Try direct, then corsproxy.org, then cors.sh
+                    // Se intenta directo y luego con dos proxys
                     const tryUrls = [
                         imgUrl,
                         `https://corsproxy.org/?${encodeURIComponent(imgUrl)}`,
